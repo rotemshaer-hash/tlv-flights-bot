@@ -39,7 +39,7 @@ test('source replies stream as they arrive and one outage does not discard the o
  while(!body.includes('"source":"Soar"'))body+=decoder.decode((await reader.read()).value);
  assert.match(body,/"totalUsd":100/);assert.match(body,/"carryOnBags":1/);assert.doesNotMatch(body,/"source":"OctoTrip"/);
  release();while(true){const item=await reader.read();if(item.done)break;body+=decoder.decode(item.value);}
- const events=body.trim().split('\n').map(JSON.parse);assert.equal(events.filter(x=>x.type==='source').length,4);assert.equal(events.find(x=>x.source==='OctoTrip').status,'unavailable');assert.equal(events.at(-1).type,'done');
+ const events=body.trim().split('\n').map(JSON.parse);assert.equal(events.filter(x=>x.type==='source').length,5);assert.equal(events.find(x=>x.source==='OctoTrip').status,'unavailable');assert.equal(events.at(-1).type,'done');
 });
 test('live result enforces itinerary, return date and confirmed whole-group budget',async()=>{
  const wrong=validOffer(1);wrong.slices[1].departure='2027-01-19T15:00:00';const unknown=validOffer(2);unknown.passenger_count=1;
@@ -88,4 +88,10 @@ test('one-day flexibility varies outbound and return independently, including sh
  assert.throws(()=>livePlan({...criteria,flexDays:3,flexMode:'independent'},'2026-10-25'),/יום אחד/);
  assert.throws(()=>livePlan({...criteria,flexDays:1,flexMode:'independent',destinations:'מינכן,וינה'},'2026-10-25'),/18 בדיקות/);
  assert.equal(livePlan({...criteria,trip:'oneway',returnDate:null,flexDays:1,flexMode:'independent'},'2026-10-25').tasks.length,3);
+});
+
+test('Google receives the authenticated owner and joins the same budgeted stream; refreshing it never calls Kiwi',async()=>{
+ let googleCalls=0,kiwiCalls=0;const {handler,req}=setup({google:async(q,opts)=>{googleCalls++;assert.equal(opts.ownerId,77);return {source:'Google Flights',status:'ok',offers:[{totalUsd:100},{totalUsd:200}],checkedAt:new Date().toISOString()};},kiwi:async()=>{kiwiCalls++;return {source:'Kiwi',status:'no-matches',offers:[]};}});
+ const events=(await (await handler(req({criteria:{...criteria,budget:400},index:0}))).text()).trim().split('\n').map(JSON.parse),g=events.find(e=>e.source==='Google Flights');assert.equal(g.offers.length,1);assert.equal(g.offers[0].totalUsd,100);assert.equal(g.rate,3.5);assert.equal(googleCalls,1);assert.equal(kiwiCalls,1);
+ const refreshed=await (await handler(req({criteria,index:0,refreshSource:'Google Flights'}))).json();assert.equal(refreshed.offers.length,2);assert.equal(googleCalls,2);assert.equal(kiwiCalls,1);
 });
