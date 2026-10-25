@@ -17,7 +17,7 @@ export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue
  let body,plan;
  try{const raw=await req.text();if(raw.length>20000)return json({error:'בקשה גדולה מדי.'},413);body=JSON.parse(raw);plan=livePlan(body.criteria,today());}catch(e){return json({error:e instanceof SyntaxError?'בקשה לא תקינה.':e.message},400);}
  const {criteria,tasks}=plan;
- if(body.index===undefined)return json({count:tasks.length,queries:tasks.map(t=>t.query)});
+ if(body.index===undefined)return json({count:tasks.length,queries:tasks.map(t=>({...t.query,destinationLabel:destinationLabel(t.query.destination),links:buildComparisonLinks(t.query)}))});
  if(!Number.isInteger(body.index)||body.index<0||body.index>=tasks.length)return json({error:'בחירת חיפוש לא תקינה.'},400);
  const q={...tasks[body.index].query,destinationLabel:destinationLabel(tasks[body.index].query.destination)};
  const abort=new AbortController(),signal=AbortSignal.any([abort.signal,req.signal,AbortSignal.timeout(50000)]);

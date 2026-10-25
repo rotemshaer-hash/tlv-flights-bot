@@ -30,7 +30,7 @@ test('live endpoint rejects strangers, bad CSRF and nonproduction before any sea
  const preview=setup({env:k=>({CONTEXT:'deploy-preview',WEBHOOK_SECRET:secret,URL:site})[k]});assert.equal((await preview.handler(preview.req({criteria}))).status,403);
 });
 test('live plan returns all queries without provider calls or a saved watch',async()=>{
- let called=false;const {handler,req}=setup({soar:async()=>{called=true;}});const r=await handler(req({criteria}));assert.equal(r.status,200);assert.equal((await r.json()).count,1);assert.equal(called,false);
+ let called=false;const {handler,req}=setup({soar:async()=>{called=true;}});const r=await handler(req({criteria}));assert.equal(r.status,200);const plan=await r.json();assert.equal(plan.count,1);assert.equal(plan.queries[0].links.length,3);assert.match(plan.queries[0].links.find(l=>l.name==='Skyscanner').url,/skyscanner/);assert.equal(called,false);
  assert.equal((await handler(req({criteria,index:99}))).status,400);
 });
 test('source replies stream as they arrive and one outage does not discard the other',async()=>{
