@@ -77,3 +77,15 @@ test('refresh validates the same private search plan and calls only the selected
  const response=await handler(req({criteria,index:0,refreshSource:'Kiwi'}));assert.equal(response.status,200);assert.equal((await response.json()).source,'Kiwi');assert.equal(kiwiCalls,1);assert.equal(otherCalls,0);
  assert.equal((await handler(req({criteria,index:0,refreshSource:'evil'}))).status,400);assert.equal((await handler(req({criteria,index:99,refreshSource:'Kiwi'}))).status,400);
 });
+
+test('one-day flexibility varies outbound and return independently, including shorter and longer trips',()=>{
+ const plan=livePlan({...criteria,flexDays:1,flexMode:'independent'},'2026-10-25');
+ assert.equal(plan.tasks.length,9);assert.equal(plan.reference.flexMode,'independent');
+ const pairs=plan.tasks.map(t=>t.query.date+'/'+t.query.returnDate);
+ assert.ok(pairs.includes('2027-01-14/2027-01-18'));assert.ok(pairs.includes('2027-01-15/2027-01-19'));assert.equal(new Set(pairs).size,9);
+ assert.equal(plan.tasks[0].query.date,criteria.start);assert.equal(plan.tasks[0].query.returnDate,criteria.returnDate);
+ for(const t of livePlan({...criteria,start:'2026-10-25',returnDate:'2026-10-26',flexDays:1,flexMode:'independent'},'2026-10-25').tasks){assert.ok(t.query.date>='2026-10-25');assert.ok(t.query.returnDate>t.query.date);}
+ assert.throws(()=>livePlan({...criteria,flexDays:3,flexMode:'independent'},'2026-10-25'),/יום אחד/);
+ assert.throws(()=>livePlan({...criteria,flexDays:1,flexMode:'independent',destinations:'מינכן,וינה'},'2026-10-25'),/18 בדיקות/);
+ assert.equal(livePlan({...criteria,trip:'oneway',returnDate:null,flexDays:1,flexMode:'independent'},'2026-10-25').tasks.length,3);
+});

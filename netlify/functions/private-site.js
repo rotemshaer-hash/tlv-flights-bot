@@ -11,7 +11,7 @@ export function createPrivateSite({getRepo=getPrivateRepository,env=envValue,loa
   try{allowed=Boolean(readSession(req,await getRepo().getOwner(),env('WEBHOOK_SECRET')));}catch{/* Fail closed to the login page. */}
  }
  const page=await loadPage(allowed?'dashboard':'login');
- const comparisonCode=allowed&&page.includes('/* COMPARISON_MODEL */')?(await loadComparison()).replace('export function comparisonRows','function comparisonRows'):'';
+ const comparisonCode=allowed&&page.includes('/* COMPARISON_MODEL */')?(await loadComparison()).replaceAll('export function ','function '):'';
  const body=allowed?page.replace('/* COMPARISON_MODEL */',()=>comparisonCode).replace('<!-- CITY_OPTIONS -->',destinationNames.map(name=>`<option value="${name.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}"></option>`).join('')):page;
  return new Response(body,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'private, no-store, max-age=0','x-content-type-options':'nosniff','referrer-policy':'no-referrer',
   'content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; base-uri 'none'; form-action 'self'"}});
