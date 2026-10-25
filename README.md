@@ -4,6 +4,8 @@
 Telegram: @tlv_cheap_flights_bot — התראות לחשבון שכבר חובר.
 קוד: https://github.com/rotemshaer-hash/tlv-flights-bot
 
+גרסה 4.7.0 פורסמה ב־25.10.2026 בשעה 17:24 בישראל: פריסה 6ade1f031d15075d20056266, ready; מיגרציית גוגל applied. 111 בדיקות ו־QA דפדפן עברו. בפריסה אומתו דף כניסה בלבד, API חיפוש/היסטוריה/מעבר גוגל 401 ללא כניסה ו־HTML פרטי 404.
+
 ## מה נוסף ב־4.7.0
 
 - Google Flights דרך SerpApi בחיפוש החי, בנוסף ל־Kiwi. מפתח `SERPAPI_API_KEY` מוגדר כסוד ב־Netlify, scope Functions, context production; אין מפתח בקוד או בדפדפן.
