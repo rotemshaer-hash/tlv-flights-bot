@@ -5,11 +5,12 @@ import {getPrivateRepository} from '../../lib/private-db.js';
 import {livePlan,sameItinerary} from '../../lib/live-search.js';
 import {todayInIsrael} from '../../lib/dateparse.js';
 import {searchFlights} from '../../lib/soar.js';
+import {searchKiwi} from '../../lib/kiwi.js';
 import {searchOctotrip} from '../../lib/free-sources.js';
 import {getUsdToIls} from '../../lib/fx.js';
 import {providerPayload,selectOffers} from '../../lib/offers.js';
 import {buildComparisonLinks} from '../../lib/links.js';
-export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue,soar=searchFlights,octo=searchOctotrip,fx=getUsdToIls,today=todayInIsrael}={}){return async req=>{
+export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue,soar=searchFlights,octo=searchOctotrip,kiwi=searchKiwi,fx=getUsdToIls,today=todayInIsrael}={}){return async req=>{
  const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
  try{authorizeOwner(req,await getOwnerRepo().getOwner(),{secret:env('WEBHOOK_SECRET'),token:env('TELEGRAM_BOT_TOKEN'),siteUrl:env('URL')});}catch{return json({error:'נדרשת כניסה לאתר הפרטי.'},401);}
@@ -32,6 +33,7 @@ export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue
    emit({type:'query',index:body.index,query:q,links:buildComparisonLinks(q)});
    const ratePromise=fx().catch(()=>null);
    await Promise.allSettled([
+    (async()=>{try{const [result,rate]=await bounded(Promise.all([kiwi(q,{timeoutMs:40000,signal}),ratePromise]));const offers=result.offers.filter(o=>!criteria.budget||rate&&o.totalUsd*rate<=criteria.budget);emit({type:'source',source:'Kiwi',query:q,...result,offers,status:offers.length?'ok':criteria.budget&&!rate?'fx-unavailable':'no-matches',rate,links:buildComparisonLinks(q)});}catch{emit({type:'source',source:'Kiwi',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}})(),
     (async()=>{
      try{
       const [raw,rate]=await bounded(Promise.all([soar({...q,background:true,timeoutMs:35000,signal}),ratePromise]));

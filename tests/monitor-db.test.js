@@ -8,7 +8,7 @@ import {runMonitor} from '../lib/monitor.js';
 async function fixture(){const db=new PGlite();await db.exec(readFileSync(new URL('../netlify/database/migrations/20261024223000_flight_monitor.sql',import.meta.url),'utf8'));await db.exec(readFileSync(new URL('../netlify/database/migrations/20261025001000_private_owner.sql',import.meta.url),'utf8'));await db.query("INSERT INTO flight_private_owner(id,owner_id,password_hash) VALUES(1,77,'test-only')");const pool={query:(...a)=>db.query(...a),connect:async()=>({query:(...a)=>db.query(...a),release(){}})};return {db,repo:new MonitorRepository(pool)};}
 const criteria=()=>validateTemplate({destinations:'אתונה',mode:'exact',start:'2027-01-15',returnDate:'2027-01-19',adults:2,nights:'4',quietStart:0,quietEnd:0,alertMode:'all',dailyLimit:1},'2026-10-24');
 const now=new Date('2026-10-25T12:00:00Z');
-const result=()=>({searchRequest:{passengers:2},structuredContent:{mode:'prod',offers:[{total_amount:'300',total_currency:'USD',passenger_count:2,slices:[{origin:'TLV',destination:'ATH',segments:[{}]}],checkout_url:'https://rift.co/flights/test',expires_at:'2026-10-25T12:15:00Z'}]}});
+const result=()=>({source:'Kiwi',status:'ok',offers:[{source:'Kiwi',totalUsd:300,airline:'Example',checkoutUrl:'https://kiwi.com/u/test',expiresAt:'2026-10-25T12:15:00Z',itinerary:'TLV → ATH',baggage:'לבדיקה אצל המוכר'}]});
 test('SQL lifecycle: shared tasks, exclusive rate gate, observed fare, queued and sent alert, ownership',async()=>{
  const {db,repo}=await fixture();try{
   const a=await repo.createWatch(77,criteria()),b=await repo.createWatch(88,criteria());
@@ -42,7 +42,7 @@ test('rare alert warms up on seven actual observation days and uses a historical
  const {db,repo}=await fixture();try{
   const watch=await repo.createWatch(77,{...criteria(),alertMode:'rare',discount:35});
   const task=(await db.query('SELECT * FROM flight_tasks')).rows[0];
-  for(let i=1;i<=7;i++)await repo.observe(task.id,{totalUsd:500},new Date(now.getTime()-i*86400000));
+  for(let i=1;i<=7;i++)await repo.observe(task.id,{totalUsd:500,source:'Kiwi'},new Date(now.getTime()-i*86400000));
   const sent=[];await runMonitor({repo,token:'test',now,search:async()=>result(),fx:async()=>3.5,send:async(...x)=>sent.push(x)});
   assert.equal(sent.length,1);assert.match(sent[0][2],/40%/);assert.match(sent[0][2],/אינו מחיר השוק כולו/);
  }finally{await db.close();}
@@ -80,5 +80,17 @@ test('unpaired private installation never scans or sends to preexisting subscrip
   await repo.createWatch(77,criteria());await db.query('UPDATE flight_private_owner SET owner_id=NULL');
   const out=await runMonitor({repo,token:'test',now,search:async()=>{throw Error('must not call provider');},send:async()=>{throw Error('must not send');}});
   assert.equal(out.status,'idle');assert.equal(out.delivered,0);
+ }finally{await db.close();}
+});
+
+test('new booking source does not mix Rift history or deliver old alerts without a usable booking link',async()=>{
+ const {db,repo}=await fixture();try{
+  const w=await repo.createWatch(77,criteria()),task=(await db.query('SELECT * FROM flight_tasks')).rows[0];
+  await repo.observe(task.id,{totalUsd:1,source:'Soar'},new Date(now.getTime()-2*86400000));
+  await repo.observe(task.id,{totalUsd:500,source:'Kiwi'},new Date(now.getTime()-86400000));
+  assert.equal((await repo.history(task.id,now,'Kiwi')).length,1);assert.equal(Number((await repo.history(task.id,now,'Kiwi'))[0].usd),500);
+  await repo.queueAlert({id:w.id},task,'match',{totalUsd:1,expiresAt:'2026-10-25T12:15:00Z'},'old Rift price',[[{text:'old',url:'https://rift.co/flights/old'}]],now);
+  const sent=[];const out=await runMonitor({repo,token:'test',now,search:async()=>({source:'Kiwi',status:'ok',offers:[{totalUsd:1,checkoutUrl:'https://rift.co/flights/old',expiresAt:'2026-10-25T12:15:00Z'}]}),send:async(...x)=>sent.push(x)});
+  assert.equal(out.status,'no-matches');assert.equal(sent.length,0);assert.equal((await db.query('SELECT state FROM flight_alerts')).rows[0].state,'discarded');
  }finally{await db.close();}
 });
