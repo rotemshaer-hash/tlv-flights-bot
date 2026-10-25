@@ -27,3 +27,11 @@ test("parseDate resolves a Hebrew weekday name to the next occurrence", () => {
 test("parseDate returns null for unrecognized free text", () => {
   assert.equal(parseDate("מתישהו בקיץ"), null);
 });
+
+test('relative and short dates use the supplied Israel date', () => {
+  assert.equal(parseDate('היום','2026-10-24'),'2026-10-24');
+  assert.equal(parseDate('מחר','2026-12-31'),'2027-01-01');
+  assert.equal(parseDate('3/12','2026-10-24'),'2026-12-03');
+  assert.equal(parseDate('3/1','2026-10-24'),'2027-01-03');
+  assert.equal(parseDate('31/2','2026-10-24'),null);
+});

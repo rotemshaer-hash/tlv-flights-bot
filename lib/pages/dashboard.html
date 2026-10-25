@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b6e74"><meta name="robots" content="noindex,nofollow">
+<title>הטיסות שלי — חיפוש ומעקב פרטי</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{font-family:Arial,'Noto Sans Hebrew',sans-serif;color:#163b48;background:#f1f6f7;font-size:16px;--green:#0b6e74;--border:#d5e3e7}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible,a:focus-visible,input:focus,select:focus{outline:3px solid #5ccdb5;outline-offset:3px}header{background:white;border-bottom:1px solid var(--border)}.topbar{max-width:1020px;padding:20px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:700;color:var(--green);font-size:19px}.private{display:block;font-weight:400;font-size:12px;color:#66818c;margin-top:5px}main{max-width:1380px;margin:auto;padding:26px 20px 45px}h1{font-size:clamp(29px,5vw,38px);margin:0 0 9px;line-height:1.2}h2{font-size:22px;margin:0 0 10px}h3{font-size:18px;margin:0 0 10px}p{line-height:1.7}.muted,.help{font-size:14px;color:#56717c;line-height:1.6}.help{display:block;margin-top:7px}.intro{margin-bottom:23px}.intro p{margin:0}.card{background:white;border:1px solid var(--border);border-radius:20px;padding:25px;margin-bottom:22px;box-shadow:0 8px 28px #10394b05}.purposes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.purpose{border:1px solid var(--border);background:white;border-radius:15px;text-align:right;padding:17px 20px;color:inherit;min-height:80px}.purpose strong{display:block;font-size:18px}.purpose span{display:block;font-size:13px;color:#5e7a85;margin-top:7px;line-height:1.5}.purpose.active{border:2px solid var(--green);background:#e8f6f2;padding:16px 19px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab,.subtle,.chip{border:1px solid var(--border);border-radius:10px;background:#f8fbfc;color:#194353;padding:11px 16px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}.tab.active{background:var(--green);color:white;border-color:var(--green)}.tab small{font-size:11px;display:block;margin-top:5px;opacity:.85}.tab{display:block;text-align:center;flex:1}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.chip{font-size:13px;background:white;padding:9px 12px;min-height:40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:14px;margin-bottom:8px}input,select{width:100%;min-width:0;min-height:47px;border:1px solid #b9ced6;border-radius:10px;background:white;color:#163b48;padding:12px}input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:var(--green)}.ltr{direction:ltr;text-align:right}.section{border-top:1px solid #e4ecef;margin-top:22px;padding-top:22px}.toggle{display:flex;align-items:center;gap:10px;font-weight:400;font-size:14px}.toggle input{flex-shrink:0}.days{display:flex;gap:7px;flex-wrap:wrap}.days label{margin:0}.days input{position:absolute;opacity:0;width:1px;height:1px}.days span{display:block;border:1px solid var(--border);padding:10px;border-radius:9px;cursor:pointer;min-width:41px;text-align:center}.days input:checked+span{background:#e0f5ee;border-color:#54ac92;color:#075944}.days input:focus-visible+span{outline:3px solid var(--green)}details{margin-top:19px;border-top:1px solid #e4ecef;padding-top:17px}summary{cursor:pointer;font-weight:700;line-height:1.6;min-height:38px}details .grid{margin-top:15px}.notice{background:#edf7f7;border:1px solid #d3e7e8;color:#2e5663;padding:14px;border-radius:12px;font-size:14px;line-height:1.7}.summary{margin-top:20px;background:#f5f9fa;padding:15px;border-radius:12px;line-height:1.6}.primary{border:0;border-radius:12px;background:var(--green);color:white;padding:16px 22px;min-height:53px;font-weight:700;text-align:center;text-decoration:none}.primary:hover{background:#075d62}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions .primary{flex:1}.error{background:#fff1f1;color:#982c3b;padding:14px;border-radius:11px;line-height:1.7}.success{background:#e6f6ed;color:#0a6044;padding:14px;border-radius:11px;line-height:1.7}.results-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.results-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}.results-controls select{width:auto}.live-item{border-top:1px solid var(--border);padding-top:20px;margin-top:21px}.quote-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}.quote{border:1px solid var(--border);border-radius:14px;padding:17px;background:#fcfefe;min-width:0}.quote p{margin:8px 0}.quote .price{font-size:26px;font-weight:700;color:var(--green);margin:7px 0}.quote .flight-times{direction:ltr;text-align:right;font-size:14px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}.quote .subtle{margin-top:8px;width:100%}.pill{display:inline-block;background:#e2f5ed;color:#0c624c;padding:5px 9px;font-size:12px;border-radius:20px}.source-note{padding:10px 0;font-size:13px;line-height:1.6;color:#5b727b}.comparison-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.comparison-links a{font-size:12px}.watch{padding:17px 0;border-top:1px solid #e0e9ef}.watch p{line-height:1.6;margin:5px 0}.watch button{margin:8px 0 0 8px}.watch.paused .pill{background:#eef1f3;color:#536b77}.watch .notice{margin-top:12px;overflow-wrap:anywhere}footer{text-align:center;color:#5b7580;font-size:12px;line-height:1.7;margin-top:25px}[hidden]{display:none!important}@media(max-width:600px){main{padding:20px 13px 35px}.topbar{padding:16px}.card{padding:20px 16px;border-radius:16px}.purposes{gap:8px}.purpose{padding:14px 12px}.purpose.active{padding:13px 11px}.purpose strong{font-size:16px}.purpose span{font-size:12px}.grid,.quote-grid{grid-template-columns:1fr}.full{grid-column:auto}.tabs .tab{font-size:13px;padding:10px 6px}.tab small{font-size:10px}.actions{flex-direction:column}.actions .primary,.actions .subtle{width:100%}.brand{font-size:17px}}
+
+.intro,.purposes,#searchForm,#watchSection{max-width:1000px;margin-inline:auto}.comparison-overview{display:grid;grid-template-columns:2fr 1fr;gap:16px;background:#e8f6f1;border:1px solid #b8ddd0;border-radius:14px;padding:18px;margin-top:18px}.comparison-overview .help{margin:0}.best-price{display:block;color:#075c52;font-size:32px;margin:7px 0}.overview-number{display:block;font-size:23px;margin-top:8px}.comparison-tools{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}.comparison-tools>div{flex:1;min-width:170px}.table-region{width:100%;overflow:auto;border:1px solid var(--border);border-radius:13px;margin-top:18px}.comparison-table{width:100%;min-width:1140px;border-collapse:collapse;font-size:13px;text-align:right;background:white}.comparison-table caption{text-align:right;padding:15px;font-weight:700;font-size:15px;background:#f5f9fa}.comparison-table th{background:#eaf1f4;font-size:12px;padding:13px 10px;border-bottom:1px solid var(--border);line-height:1.6;position:sticky;top:0;z-index:1}.comparison-table td{padding:17px 11px;border-bottom:1px solid #e1eaed;vertical-align:top;line-height:1.6;min-width:100px}.comparison-table td:nth-child(1){min-width:150px}.comparison-table td:nth-child(2){min-width:250px}.comparison-table td:nth-child(3){min-width:85px}.comparison-table td:nth-child(4){min-width:170px}.comparison-table td:nth-child(5){min-width:145px}.comparison-table td:nth-child(6){min-width:135px}.comparison-table td:last-child{min-width:160px}.comparison-table tbody tr:last-child td{border-bottom:0}.comparison-table .best-row{background:#f1fbf5}.company-name{display:block;font-size:16px}.source-tag{display:inline-block;font-size:11px;background:#eef2f4;padding:3px 7px;border-radius:7px;margin-top:8px}.table-times,.table-bags{white-space:pre-line;display:block}.table-times{font-variant-numeric:tabular-nums}.table-price{display:block;white-space:nowrap;color:#075f61;font-size:22px}.basis-warning{display:block;font-size:12px;color:#8a4b13;background:#fff6e7;border-radius:7px;padding:6px 8px;margin-top:7px;line-height:1.6}.cheapest-badge{display:inline-block;background:#d8f2df;color:#145b32;border:1px solid #b8dfc4;border-radius:8px;font-size:12px;padding:6px 8px}.offer-details{border:0;padding:0;margin:0 0 12px}.offer-details summary{font-size:13px;min-height:36px}.offer-details dl{font-size:12px;min-width:180px;margin:12px 0}.offer-details dt{font-weight:700;margin-top:13px}.offer-details dd{margin:3px 0 0;white-space:pre-line;overflow-wrap:anywhere}.source-status-line{padding:12px 0;border-top:1px solid var(--border)}.source-status-line p{margin:0;font-size:13px}.our-benefit{font-size:14px}.our-benefit li{margin:10px 0;line-height:1.7}
+@media(max-width:700px){.comparison-overview{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}.comparison-overview>div+div{border-right:1px solid #c7e0d7;padding-right:12px}.comparison-overview .help{font-size:12px}.overview-number{font-size:19px}.best-price{font-size:30px}.comparison-tools{gap:10px}.comparison-tools>div{min-width:120px}.table-region:has(.comparison-table:not(.wide-table)){border:0;overflow:visible}.comparison-table:not(.wide-table){display:block;min-width:0;border:0;background:transparent}.comparison-table:not(.wide-table) caption{display:block;border-radius:10px;margin-bottom:12px;padding:12px}.comparison-table:not(.wide-table) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.comparison-table:not(.wide-table) tbody{display:block}.comparison-table:not(.wide-table) tr{display:block;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px;background:white}.comparison-table:not(.wide-table) tr.best-row{border:2px solid #82bb9c;background:#f5fcf7}.comparison-table:not(.wide-table) td{display:grid;grid-template-columns:105px minmax(0,1fr);gap:0 11px;border-bottom:1px solid #e5edef;padding:13px 12px;min-width:0;font-size:13px}.comparison-table:not(.wide-table) td:before{content:attr(data-label);font-weight:700;color:#516e79;grid-column:1;grid-row:1/20;font-size:12px}.comparison-table:not(.wide-table) td>*{grid-column:2}.comparison-table:not(.wide-table) td:last-child{border:0}.comparison-table:not(.wide-table) .company-name{font-size:18px}.comparison-table:not(.wide-table) .help{font-size:12px;margin-top:3px}.comparison-table:not(.wide-table) .offer-details dl{min-width:0}.comparison-table:not(.wide-table) .table-price{font-size:24px}.comparison-table:not(.wide-table) .comparison-links{flex-direction:column}}
+</style></head>
+<body>
+<header><div class="topbar"><div class="brand">✈ הטיסות שלי<span class="private">המרחב הפרטי שלך</span></div><button id="logout" type="button" class="subtle">יציאה</button></div></header>
+<main>
+<div class="intro"><h1>לאן טסים?</h1><p class="muted">חיפוש לצפייה עכשיו, או מעקב שיחפש בשבילך וישלח לטלגרם.</p></div>
+<div class="purposes" role="group" aria-label="מה תרצה לעשות?"><button type="button" class="purpose active" data-purpose="live" aria-pressed="true"><strong>🔎 חיפוש עכשיו</strong><span>התוצאות מופיעות כאן, כשהמקורות עונים</span></button><button type="button" class="purpose" data-purpose="watch" aria-pressed="false"><strong>🔔 מעקב אוטומטי</strong><span>חיפוש ברקע והתראות לטלגרם שלך</span></button></div>
+<form id="searchForm" class="card">
+<fieldset id="searchFields" style="border:0;padding:0;margin:0;min-width:0"><legend id="formTitle" style="font-size:21px;font-weight:700;margin-bottom:18px">חפש טיסות עכשיו</legend>
+<div><label for="destinations">לאיזו עיר?</label><input id="destinations" list="cityNames" required placeholder="למשל: מינכן" maxlength="150" autocomplete="off"><datalist id="cityNames"><!-- CITY_OPTIONS --></datalist><span class="help">אפשר בעברית או באנגלית. עד 3 ערים מופרדות בפסיק. יציאה מתל אביב.</span></div>
+<div class="section"><label>מתי?</label><div class="tabs" role="group" aria-label="בחירת תאריכים"><button type="button" class="tab active" data-mode="exact">תאריכים מדויקים<small>יציאה וחזרה שבחרת</small></button><button type="button" class="tab" data-mode="range">תאריכים גמישים<small>השוואה בין כמה מועדים</small></button><button type="button" class="tab" data-mode="year">שנה שלמה<small>מעקב ברקע</small></button></div>
+<p id="modeDescription" class="help" aria-live="polite"></p>
+<div class="chips"><button type="button" id="weekend" class="chip">סופ״ש הקרוב · חמישי–ראשון</button><button type="button" id="flexWeek" class="chip">גמיש בשבוע הקרוב</button></div>
+<div class="grid"><div id="startWrap"><label for="start" id="startLabel">תאריך יציאה</label><input id="start" type="date" class="ltr"></div><div id="returnWrap"><label for="returnDate">תאריך חזרה</label><input id="returnDate" type="date" class="ltr"></div><div id="endWrap" hidden><label for="end">יציאה עד</label><input id="end" type="date" class="ltr"></div><div id="yearNote" class="full notice" hidden>המעקב בודק בהדרגה את תאריכי היציאה בשנה הקרובה, ושולח התאמות לטלגרם. זו סריקה מתמשכת, לא חיפוש חי של שנה בבת אחת.</div>
+<div><label for="trip">סוג טיסה</label><select id="trip"><option value="roundtrip">הלוך וחזור</option><option value="oneway">כיוון אחד</option></select></div><div id="nightsWrap" hidden><label for="nights">לכמה לילות?</label><input id="nights" value="3" class="ltr" placeholder="3,4,7"><span class="help">אפשר עד 3 אורכי חופשה, מופרדים בפסיק.</span></div></div>
+<details id="daysWrap" hidden><summary>ימי יציאה מועדפים</summary><div class="days" id="days" style="margin-top:12px"></div></details></div>
+<div class="section grid"><div><label for="adults">כמה מבוגרים?</label><input id="adults" type="number" min="1" max="9" value="2" required></div><div><label for="maxStops">עצירות בדרך</label><select id="maxStops"><option value="0">טיסה ישירה בלבד</option><option value="1">עד עצירה אחת</option><option value="2">עד שתי עצירות</option></select></div><div class="full"><label for="budget">תקציב מרבי בשקלים לכל הנוסעים יחד — לא חובה</label><input id="budget" type="number" min="0" max="1000000" placeholder="ללא הגבלת מחיר"><span class="help">מחיר הלוך וחזור לכל ההרכב. תוספות שלא נכללו בהצעה עשויות לשנות אותו.</span></div></div>
+<details id="familyDetails"><summary>יש גם ילדים או תינוקות?</summary><div class="grid"><div><label for="childrenAges">גילי הילדים והנוער</label><input id="childrenAges" class="ltr" placeholder="למשל: 7,12,15"><span class="help">גילים 2–17, מופרדים בפסיק. אפשר עד 9 נוסעים יחד.</span></div><div><label for="infants">תינוקות מתחת לגיל שנתיים, ללא מושב</label><input id="infants" type="number" min="0" max="9" value="0" required></div></div></details>
+<details id="advanced"><summary>אפשרויות נוספות: כבודה, שעות ומחלקה</summary><div class="grid"><div><label for="cabin">מחלקה</label><select id="cabin"><option value="economy">תיירים</option><option value="premium_economy">פרימיום תיירים</option><option value="business">עסקים</option><option value="first">ראשונה</option></select></div><div><label class="toggle"><input id="needsBag" type="checkbox"> רק הצעות עם מזוודה רשומה כלולה</label><span class="help">טרולי אינו מזוודה רשומה. הכללת טרולי והקצאת כבודה לכל נוסע דורשות בדיקה בהצעה.</span></div><div><label for="departureAfter">שעת יציאה מוקדמת ביותר</label><input id="departureAfter" type="time" class="ltr"></div><div><label for="departureBefore">שעת יציאה מאוחרת ביותר</label><input id="departureBefore" type="time" class="ltr"></div></div></details>
+<div id="alertSettings" class="section" hidden><h3>ההתראות שלך בטלגרם</h3><div class="grid"><div><label for="alertMode">מתי להתריע?</label><select id="alertMode"><option value="all">התאמה ראשונה, הוזלות ומחירים חריגים</option><option value="budget">טיסה במסגרת התקציב</option><option value="drop">ירידה של לפחות 10% במחיר</option><option value="rare">רק מחיר חריג ביחס להיסטוריה</option></select></div><div><label for="discount">סף למחיר חריג</label><select id="discount"><option value="25">25% מתחת לחציון</option><option value="35" selected>35% מתחת לחציון</option><option value="50">50% מתחת לחציון</option></select></div><div><label for="quietStart">שעות שקטות — החל מ־</label><select id="quietStart"></select></div><div><label for="quietEnd">עד שעה</label><select id="quietEnd"></select></div><div><label for="dailyLimit">התראות מרביות ביום למעקב</label><select id="dailyLimit"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="10">10</option></select></div></div><p class="help">מחיר חריג נמדד מול תצפיות Soar לאותם תאריכים והרכב, אחרי לפחות 7 ימי תצפית. אין זו השוואה לכל השוק.</p></div>
+<div class="summary" aria-live="polite"><strong id="summaryText"></strong><span class="help" id="count"></span><span class="help" id="searchExplanation"></span></div>
+</fieldset>
+<div class="actions"><button id="activate" class="primary" type="submit">🔎 חפש עכשיו והצג תוצאות</button></div><div id="result" role="status" style="margin-top:15px" hidden></div>
+</form>
+<section id="liveResults" class="card" hidden aria-label="תוצאות החיפוש"><div class="results-head"><h2>תוצאות החיפוש שלך</h2><button type="button" id="cancelLive" class="subtle" hidden>עצירת החיפוש</button></div><p id="liveProgress" role="status" aria-live="polite"></p><div class="results-controls"><label for="sourceFilter" style="margin:0">הצג מקור:</label><select id="sourceFilter"><option value="all">כל המקורות</option><option value="Soar">Soar</option><option value="OctoTrip">OctoTrip</option></select><button type="button" id="trackLive" class="subtle" hidden>הגדר התראות לחיפוש הזה</button></div><div id="comparisonSummary" hidden aria-live="polite"></div><div class="comparison-tools"><div><label for="comparisonSort">סדר לפי</label><select id="comparisonSort"><option value="price">מחיר כולל — מהזול ליקר</option><option value="airline">חברת תעופה</option><option value="departure">תאריך ושעת יציאה</option></select></div><div><label for="comparisonView">תצוגה</label><select id="comparisonView"><option value="comfortable">נוחה למסך שלי</option><option value="wide">טבלה רחבה להשוואה</option></select></div></div><p class="help">שורה לכל הצעה. פתח ״כל פרטי ההצעה״ לכבודה, תעריף וביטול.</p><div id="liveList"></div><details class="our-benefit"><summary>מה מקבלים כאן?</summary><ul><li>מחיר ברור לכל ההרכב כשהמקור מאפשר לאמת אותו, וסימון כשחסר מידע.</li><li>הצעות ממקורות שונים יחד, עם כבודה, עצירות ותאריכים ליד המחיר.</li><li>חיפוש בתאריכים גמישים ואפשרות להפוך את החיפוש למעקב פרטי בטלגרם.</li></ul><p class="help">המחירים הם הצעות של הספקים והמוכרים המופיעים בשורות. האתר מרכז ומסדר אותן עבורך; אין הבטחה שהוא מציג את כל ההצעות בשוק.</p></details></section>
+<section class="card" id="watchSection"><div class="results-head"><h2>המעקבים שלי</h2><button type="button" id="refresh" class="subtle">רענון</button></div><p class="help">חיפושים ששמרת למעקב ברקע. התוצאות כאן הן תצפיות קודמות; לחיפוש חי השתמש ב״חיפוש עכשיו״.</p><div id="watches" aria-live="polite">טוען את המעקבים שלך…</div></section>
+<footer>הגישה פרטית לחשבון שלך. המחירים והזמינות עשויים להשתנות.<br>מקורות החיפוש: Soar ו־OctoTrip. היסטוריית מסלול כללית: Piratefly.<br>לפני הזמנה יש לבדוק מחיר סופי, הרכב נוסעים, שעות וכבודה.</footer>
+</main>
+<script>
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+const $=id=>document.getElementById(id),tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+let csrf='';const authReady=fetch('/.netlify/functions/private-auth',{credentials:'same-origin'}).then(r=>r.json()).then(r=>{if(!r.authenticated){location.replace('/');throw Error('נדרשת כניסה מחדש.');}csrf=r.csrf;});
+let purpose='live',mode='exact',busy=false,liveController=null,lastLiveCriteria=null;
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());
+const add=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+$('start').value=add(today,1);$('returnDate').value=add(today,4);$('end').value=add(today,7);for(const id of ['start','end','returnDate']){$(id).min=today;$(id).max=add(today,id==='returnDate'?395:365);}
+['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].forEach((name,i)=>{const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');input.type='checkbox';input.value=i;input.checked=true;span.textContent=name;label.append(input,span);$('days').append(label);});
+for(const id of ['quietStart','quietEnd'])for(let i=0;i<24;i++){const o=document.createElement('option');o.value=i;o.textContent=String(i).padStart(2,'0')+':00';$(id).append(o);} $('quietStart').value=23;$('quietEnd').value=8;
+function data(){return {mode,destinations:$('destinations').value,start:$('start').value,end:$('end').value,trip:$('trip').value,nights:$('nights').value,returnDate:mode==='exact'?$('returnDate').value:null,weekdays:mode==='exact'?[0,1,2,3,4,5,6]:[...$('days').querySelectorAll('input:checked')].map(x=>Number(x.value)),adults:Number($('adults').value),infants:Number($('infants').value),childrenAges:$('childrenAges').value,budget:Number($('budget').value),cabin:$('cabin').value,directOnly:$('maxStops').value==='0',maxStops:Number($('maxStops').value),needsBag:$('needsBag').checked,departureAfter:$('departureAfter').value,departureBefore:$('departureBefore').value,alertMode:$('alertMode').value,discount:Number($('discount').value),quietStart:Number($('quietStart').value),quietEnd:Number($('quietEnd').value),dailyLimit:Number($('dailyLimit').value)};}
+function setPurpose(next){if(busy)return;purpose=next;if(purpose==='live'&&mode==='year')mode='exact';update();}
+function update(){
+ const oneWay=$('trip').value==='oneway';
+ $('startWrap').hidden=mode==='year';$('endWrap').hidden=mode!=='range';$('returnWrap').hidden=mode!=='exact'||oneWay;$('nightsWrap').hidden=mode==='exact'||oneWay;$('yearNote').hidden=mode!=='year';$('daysWrap').hidden=mode==='exact';$('alertSettings').hidden=purpose!=='watch';
+ $('start').required=mode!=='year';$('end').required=mode==='range';$('returnDate').required=mode==='exact'&&!oneWay;$('nights').required=mode!=='exact'&&!oneWay;
+ $('startLabel').textContent=mode==='exact'?'תאריך יציאה':'יציאה החל מ־';
+ $('modeDescription').textContent=mode==='exact'?'בודק את תאריכי היציאה והחזרה שבחרת.':mode==='range'?'כל תאריך יציאה בטווח ייבדק עם מספר הלילות שבחרת.':'שומר מעקב לשנה קדימה, ומחפש עבורך ברקע.';
+ $('formTitle').textContent=purpose==='live'?'חפש טיסות עכשיו':'הגדר מעקב אוטומטי';$('activate').textContent=purpose==='live'?'🔎 חפש עכשיו והצג תוצאות':'🔔 שמור מעקב ושלח לי התראות';
+ const d=data(),start=mode==='year'?add(today,1):d.start,end=mode==='year'?add(today,365):mode==='exact'?start:d.end;
+ let dates=0;if(start&&end&&start<=end){for(let x=start,i=0;x<=end&&i<366;x=add(x,1),i++)if(d.weekdays.includes(new Date(x+'T12:00:00Z').getUTCDay()))dates++;}
+ const dests=d.destinations.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean).length,nights=oneWay||mode==='exact'?1:new Set(d.nights.split(',').filter(x=>x.trim())).size,count=dates*dests*nights;
+ $('summaryText').textContent=(purpose==='live'?'חיפוש עכשיו':'מעקב אוטומטי')+' · '+(dests||'בחר עיר')+(dests?' יעדים':'')+' · '+(d.adults+d.infants+(d.childrenAges.trim()?d.childrenAges.split(',').length:0))+' נוסעים';
+ $('count').textContent=count?count.toLocaleString('he-IL')+' צירופי יעד ותאריכים לבדיקה':'';
+ $('searchExplanation').textContent=purpose==='live'?(count>12?'הבחירה רחבה לחיפוש חי. צמצם לעד 12 בדיקות, או בחר מעקב אוטומטי.':'התוצאות יופיעו כאן כשהמקורות עונים. החיפוש מתחיל עכשיו, ועשוי להימשך עשרות שניות לכל צירוף.'):'המעקב נשמר, וממשיך לחפש גם כשהאתר סגור. הסריקה הדרגתית — עד 6 צירופי חיפוש בשעה לכל המעקבים יחד.';
+ document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode));});
+ document.querySelectorAll('[data-purpose]').forEach(b=>{b.classList.toggle('active',b.dataset.purpose===purpose);b.setAttribute('aria-pressed',String(b.dataset.purpose===purpose));b.disabled=busy;});
+}
+document.querySelectorAll('[data-purpose]').forEach(b=>b.onclick=()=>setPurpose(b.dataset.purpose));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(mode==='year')purpose='watch';update();});
+$('weekend').onclick=()=>{const day=new Date(today+'T12:00:00Z').getUTCDay(),until=(4-day+7)%7;mode='exact';$('trip').value='roundtrip';$('start').value=add(today,until);$('returnDate').value=add(today,until+3);update();};
+$('flexWeek').onclick=()=>{mode='range';$('start').value=add(today,1);$('end').value=add(today,7);update();};
+$('searchForm').addEventListener('input',update);update();
+async function request(method,body,suffix=''){await authReady;const r=await fetch('/.netlify/functions/search-template'+suffix,{method,credentials:'same-origin',headers:{'content-type':'application/json','x-csrf-token':csrf},...(body?{body:JSON.stringify(body)}:{})});let value;try{value=await r.json();}catch{throw Error('השרת לא השיב. נסה שוב מאוחר יותר.');}if(!r.ok)throw Error(value.error||'הבקשה נכשלה');return value;}
+function result(message,error=false){$('result').hidden=false;$('result').className=error?'error':'success';$('result').textContent=message;}
+function setBusy(value){busy=value;$('searchFields').disabled=value;$('activate').disabled=value;$('trackLive').disabled=value;update();}
+async function saveWatch(){if(busy||!$('searchForm').reportValidity())return;setBusy(true);result('שומר את המעקב שלך…');try{const r=await request('POST',{action:'create',criteria:data(),onceOnly:false});result(r.message+' נוספו '+r.count+' צירופי חיפוש.');await loadWatches();}catch(e){result(e.message,true);}finally{setBusy(false);}}
+const text=(tag,value,className='')=>{const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;return el;};
+function appendLinks(box,links){const wrap=document.createElement('div');wrap.className='comparison-links';for(const link of links||[]){const a=text('a',link.name,'subtle');a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';wrap.append(a);}box.append(wrap);}
+/* COMPARISON_MODEL */
+let liveEvents=[],liveIssues=[];
+const isolate=value=>'\u2066'+value+'\u2069';
+const dollars=value=>isolate('$'+Number(value).toFixed(2));
+const shekels=value=>'כ־'+isolate('₪'+Math.round(value).toLocaleString('he-IL'));
+function shortDate(value){if(!/^\d{4}-\d{2}-\d{2}/.test(value||''))return 'לא צוין';const [y,m,d]=value.slice(0,10).split('-');return `${d}/${m}/${y}`;}
+function timeOnly(value){if(!value)return 'לא נמסר';const match=String(value).match(/(?:T|^)(\d{2}:\d{2})/);return match?match[1]:'לא נמסר';}
+function bagLabel(row){
+ if(row.bags.text)return row.bags.text.replace(/No checked bag/gi,'מזוודה רשומה: לא כלולה').replace(/No cabin bag/gi,'כבודת יד: לא כלולה').replace(/Checked bag:/gi,'מזוודה רשומה:').replace(/Cabin bag:/gi,'כבודת יד:').replace(/piece\(s\)/gi,'פריטים').replace(/kg/gi,' ק״ג');
+ const count=(n,label)=>label+': '+(n===null?'לא נמסר':n===0?'לא כלול':n+' לפי הספק');
+ return count(row.bags.carry,'טרולי / כבודת יד')+'\n'+count(row.bags.checked,'מזוודה רשומה');
+}
+function rowTimes(row){
+ const q=row.query,lines=[`${q.destinationLabel||q.destination} · ${q.passengers} נוסעים`];
+ if(row.legs.length){for(const [i,leg]of row.legs.entries()){
+  let extra='';const dep=String(leg.departure||'').slice(0,10),arr=String(leg.arrival||'').slice(0,10);if(arr&&dep&&arr!==dep)extra=' · נחיתה '+isolate(shortDate(arr));
+  lines.push(`${i===0?'הלוך':'חזור'} ${isolate(shortDate(leg.departure))}: ${isolate(timeOnly(leg.departure)+' → '+timeOnly(leg.arrival))}${extra}`);
+ }}else{lines.push(`הלוך ${isolate(shortDate(q.date))}: ${isolate((row.outboundTime||'לא נמסר')+' → '+(row.outboundArrival||'לא נמסר'))}`);if(q.returnDate)lines.push(`חזור ${isolate(shortDate(q.returnDate))}: ${isolate((row.returnTime||'לא נמסר')+' → '+(row.returnArrival||'לא נמסר'))}`);}
+ return lines.join('\n');
+}
+function rowDetails(row){
+ const details=document.createElement('details');details.className='offer-details';details.append(text('summary','כל פרטי ההצעה'));
+ const dl=document.createElement('dl');
+ const add=(label,value)=>{dl.append(text('dt',label),text('dd',value));};
+ add('חברת התעופה',row.airline);add('מי מוכר',row.seller);add('מקור הבדיקה',row.source);
+ add('מחיר',row.total!==null?`$${row.total.toFixed(2)} לכל ${row.query.passengers} הנוסעים`:(row.amount!==null?'$'+row.amount.toFixed(2)+' — בסיס המחיר לא אומת':'לא אומת'));
+ add('תאריכים ושעות',rowTimes(row));if(row.flightNumbers.length)add('מספרי טיסות',isolate(row.flightNumbers.join(' · ')));
+ add('מחלקה שנבחרה',({economy:'תיירים',premium_economy:'פרימיום תיירים',business:'עסקים',first:'ראשונה'})[row.query.cabin]||row.query.cabin||'לא נמסר');if(row.fareBrand)add('סוג התעריף לפי הספק',row.fareBrand);
+ add('כבודה',bagLabel(row)+'\nיש לבדוק מידות, משקל והקצאה לכל נוסע.');
+ add('החזר / ביטול',row.refundable===null?'לא נמסר':row.refundable?'אפשרות להחזר לפי הספק — יש לבדוק עמלות ותנאים':'ללא אפשרות החזר לפי הספק');
+ add('שינוי',row.changeable===null?'לא נמסר':row.changeable?'אפשרות לשינוי לפי הספק — יש לבדוק עמלות ותנאים':'ללא אפשרות שינוי לפי הספק');
+ add('זמן הבדיקה',new Date(row.checkedAt).toLocaleString('he-IL'));if(row.expiresAt)add('תוקף שדווח',new Date(row.expiresAt).toLocaleString('he-IL'));
+ if(row.cautions.length)add('מה חשוב לבדוק',row.cautions.join('\n'));
+ add('משמעות ההפרש','פער המחיר מחושב מול הצעה לאותם תאריכים והרכב. חברת התעופה, השעות, הכבודה והתנאים עשויים להיות שונים.');
+ if(row.source==='OctoTrip')add('קישור הזמנה','קישור שותפים של OctoTrip. המקור לא מציין במפורש אם המחיר לאדם או לכל ההרכב.');
+ details.append(dl);appendLinks(details,row.links);return details;
+}
+function paintComparison(){
+ const filter=$('sourceFilter').value,events=liveEvents.filter(e=>filter==='all'||e.source===filter),rows=comparisonRows(events),sort=$('comparisonSort').value;
+ if(sort==='airline')rows.sort((a,b)=>a.airline.localeCompare(b.airline,'he')||(a.total??Infinity)-(b.total??Infinity));
+ if(sort==='departure')rows.sort((a,b)=>a.query.date.localeCompare(b.query.date)||timeOnly(a.legs[0]?.departure??a.outboundTime).localeCompare(timeOnly(b.legs[0]?.departure??b.outboundTime)));
+ const host=$('liveList');host.replaceChildren();const verified=rows.filter(r=>r.verified),best=verified.length?verified.reduce((a,b)=>a.total<b.total?a:b):null;
+ const overview=$('comparisonSummary');overview.replaceChildren();overview.hidden=!liveEvents.length;
+ if(liveEvents.length){
+  const top=document.createElement('div');top.className='comparison-overview';
+  const price=document.createElement('div');price.append(text('span',best?(verified.length>1?'המחיר הנמוך שנמצא לכל ההרכב':'מחיר כולל אחד שנמצא עד עכשיו'):'עדיין אין מחיר כולל שאפשר לדרג','help'));
+  if(best){price.append(text('strong',best.rate?shekels(best.total*best.rate):dollars(best.total),'best-price'));price.append(text('span',`${dollars(best.total)} לכל ${best.query.passengers} הנוסעים · ${best.query.destinationLabel||best.query.destination} · ${shortDate(best.query.date)}`,'help'));}
+  const numbers=document.createElement('div');numbers.append(text('strong',rows.length+' הצעות','overview-number'));numbers.append(text('span',verified.length+' עם מחיר כולל עדכני להשוואה','help'));top.append(price,numbers);overview.append(top);
+  overview.append(text('p',verified.length>1?'הסימון מתעדכן תוך כדי החיפוש. זה המחיר הנמוך מבין ההצעות שהתקבלו, לפני תוספות שלא נכללו בהן.':'מחיר לא ברור או הצעה שפג תוקפה אינם משתתפים בדירוג.','help'));
+ }
+ if(rows.length){
+  const region=document.createElement('div');region.className='table-region';region.tabIndex=0;region.setAttribute('role','region');region.setAttribute('aria-label','טבלת השוואת הצעות טיסה');
+  const table=document.createElement('table');table.className='comparison-table'+($('comparisonView').value==='wide'?' wide-table':'');table.setAttribute('role','table');
+  table.append(text('caption','השוואת הצעות לחיפוש שלך'));
+  const columns=['חברה ומוכר','תאריכים ושעות','עצירות','מה כלול בכבודה','מחיר ובסיס ההשוואה','פער מהזול לאותם תאריכים','פרטים והזמנה'];
+  const thead=document.createElement('thead'),head=document.createElement('tr');thead.setAttribute('role','rowgroup');head.setAttribute('role','row');
+  columns.forEach((name,i)=>{const th=text('th',name);th.scope='col';th.id='compare-head-'+i;th.setAttribute('role','columnheader');head.append(th);});thead.append(head);table.append(thead);
+  const tbody=document.createElement('tbody');tbody.setAttribute('role','rowgroup');
+  for(const row of rows){
+   const tr=document.createElement('tr');tr.dataset.source=row.source;tr.setAttribute('role','row');if(row.cheapest&&row.comparableCount>1)tr.className='best-row';
+   const cells=columns.map((name,i)=>{const cell=document.createElement('td');cell.dataset.label=name;cell.setAttribute('headers','compare-head-'+i);cell.setAttribute('role','cell');tr.append(cell);return cell;});
+   cells[0].append(text('strong',row.airline,'company-name'),text('span','מוכר: '+row.seller,'help'),text('span','נמצא דרך '+row.source,'source-tag'));
+   cells[1].append(text('span',rowTimes(row),'table-times'));
+   cells[2].append(text('span',row.stops===0&&(!row.query.returnDate||row.returnStops===0)?'ישיר':row.stops===null?'לא נמסר':`הלוך: ${row.stops} עצירות${row.query.returnDate?' · חזור: '+(row.returnStops??'לא נמסר'):''}`));
+   cells[3].append(text('span',bagLabel(row),'table-bags'),text('small','מידות והקצאה לכל נוסע דורשות בדיקה','help'));
+   const price=row.total!==null?row.total:row.amount;
+   cells[4].append(text('strong',price===null?'לא אומת':row.verified&&row.rate?shekels(price*row.rate):dollars(price),'table-price'));
+   if(price!==null&&row.verified&&row.rate)cells[4].append(text('span',dollars(price),'help'));
+   cells[4].append(text('span',row.total!==null?'סה״כ לכל '+row.query.passengers+' הנוסעים':'לבדוק אם המחיר לאדם או לכל ההרכב',row.total!==null?'help':'basis-warning'));
+   if(!row.fresh)cells[4].append(text('span','התוקף חלף — יש לרענן','basis-warning'));
+   if(row.cheapest&&row.comparableCount>1)cells[5].append(text('strong','הזול שנמצא כרגע','cheapest-badge'));
+   else if(row.difference!==null)cells[5].append(text('strong',isolate('+$'+row.difference.toFixed(2))),text('span',isolate(row.differencePercent+'%')+' מעל ההצעה הזולה','help'));
+   else cells[5].append(text('span',row.verified?'אין עדיין מחיר כולל נוסף לאותם תאריכים':'לא ניתן להשוות סכומים בוודאות','help'));
+   cells[6].append(rowDetails(row));
+   if(row.bookingUrl){const a=text('a','לבדיקת ההצעה','subtle');a.href=row.bookingUrl;a.target='_blank';a.rel='noopener noreferrer';cells[6].append(a);}
+   tbody.append(tr);
+  }
+  table.append(tbody);region.append(table);host.append(region);
+  host.append(text('p','פער המחיר אינו מבטיח תנאים זהים: יש להשוות גם שעות, עצירות, טרולי, מזוודה וביטול. הסכומים בשקלים הם המרה משוערת.','source-note'));
+ }else if(liveEvents.length)host.append(text('p',filter==='all'?'עדיין אין הצעות שניתן להציג מהתשובות שהתקבלו. פתח את סטטוס המקורות לפרטים.':'אין כרגע הצעות לתצוגה מהמקור שנבחר.','notice'));
+ for(const issue of liveIssues)host.append(text('p',issue,'error'));
+ if(events.length){
+  const status=document.createElement('details');status.className='source-status';status.open=!rows.length;status.append(text('summary','סטטוס המקורות וקישורי חיפוש נוספים'));
+  const messages={ok:'התקבלו הצעות',unavailable:'המקור לא ענה בזמן או אינו זמין כרגע',unsupported:'המקור אינו תומך באימות כל התנאים שנבחרו','no-matches':'לא הוחזרו הצעות שעברו את הסינון שלך','fx-unavailable':'לא ניתן לאמת את התקציב בשקלים כי שער ההמרה אינו זמין'};
+  for(const event of events){const line=document.createElement('div');line.dataset.source=event.source;line.className='source-status-line';line.append(text('p',`${event.source} · ${event.query.destinationLabel||event.query.destination} · ${shortDate(event.query.date)}: ${messages[event.status]||'הבדיקה לא הושלמה'}`));appendLinks(line,event.links);status.append(line);}host.append(status);
+ }
+}
+function renderLiveSource(event){const key=e=>JSON.stringify([e.source,e.query.destination,e.query.date,e.query.returnDate,e.query.passengers]);const index=liveEvents.findIndex(e=>key(e)===key(event));if(index>=0)liveEvents[index]=event;else liveEvents.push(event);paintComparison();}
+function filterSources(){paintComparison();}
+$('sourceFilter').onchange=filterSources;$('comparisonSort').onchange=paintComparison;$('comparisonView').onchange=paintComparison;
+async function liveFetch(body,signal){await authReady;const r=await fetch('/.netlify/functions/live-search',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-csrf-token':csrf},body:JSON.stringify(body),signal});if(!r.ok){let v;try{v=await r.json();}catch{}throw Error(v?.error||(r.status===429?'הרבה חיפושים בבת אחת. המתן דקה ונסה שוב.':'החיפוש לא הושלם. נסה שוב.'));}return r;}
+async function searchNow(){
+ if(busy||!$('searchForm').reportValidity())return;
+ const snapshot=data();lastLiveCriteria=null;setBusy(true);$('result').hidden=true;liveController=new AbortController();const signal=liveController.signal;
+ let completed=0,total=0,sourceReplies=0;
+ liveEvents=[];liveIssues=[];$('comparisonSummary').hidden=true;$('comparisonSummary').replaceChildren();$('liveResults').hidden=false;$('liveList').replaceChildren();$('cancelLive').hidden=false;$('trackLive').hidden=true;$('liveProgress').textContent='מתחיל לחפש עבורך עכשיו…';$('sourceFilter').value='all';$('liveResults').scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  const plan=await (await liveFetch({criteria:snapshot},signal)).json();total=plan.count;lastLiveCriteria=snapshot;
+  const progress=()=>{$('liveProgress').textContent=`הושלמו ${completed} מתוך ${total} צירופי חיפוש · התקבלו ${sourceReplies} תשובות ממקורות. התוצאות מופיעות כשהן מגיעות.`;};progress();
+  const run=async index=>{
+   const seen=new Set();
+   try{
+    const response=await liveFetch({criteria:snapshot,index},signal),reader=response.body.getReader(),decoder=new TextDecoder();let pending='';
+    const handle=line=>{if(!line.trim())return;const event=JSON.parse(line);if(event.type==='source'){seen.add(event.source);sourceReplies++;renderLiveSource(event);progress();}};
+    while(true){const {value,done}=await reader.read();if(done)break;pending+=decoder.decode(value,{stream:true});let newline;while((newline=pending.indexOf('\n'))>=0){handle(pending.slice(0,newline));pending=pending.slice(newline+1);}}pending+=decoder.decode();if(pending.trim())handle(pending);
+   }catch(e){if(signal.aborted)throw e;liveIssues.push(`${plan.queries[index].destination} · ${plan.queries[index].date}: ${e.message}`);paintComparison();}
+   if(!signal.aborted){for(const source of ['Soar','OctoTrip'])if(!seen.has(source))renderLiveSource({source,query:plan.queries[index],status:'unavailable',offers:[],checkedAt:new Date().toISOString()});completed++;progress();}
+  };
+  // Two interactive queries at a time; no monitor queue and no silent sampling.
+  let next=0;const worker=async()=>{while(next<total&&!signal.aborted){const index=next++;await run(index);}};
+  await Promise.all([worker(),(async()=>{if(total>1){await new Promise(r=>setTimeout(r,1100));await worker();}})()]);
+  $('liveProgress').textContent=`החיפוש הסתיים · נבדקו ${completed} מתוך ${total} צירופים.`;
+  $('trackLive').hidden=false;
+ }catch(e){if(signal.aborted){$('liveProgress').textContent=`החיפוש נעצר. התוצאות שכבר התקבלו נשארו כאן (${completed} צירופים הושלמו).`;$('trackLive').hidden=!lastLiveCriteria;}else{$('liveProgress').textContent=e.message;result(e.message,true);}}
+ finally{$('cancelLive').hidden=true;liveController=null;setBusy(false);}
+}
+$('cancelLive').onclick=()=>liveController?.abort();
+$('trackLive').onclick=()=>{if(!lastLiveCriteria||busy)return;const d=lastLiveCriteria;for(const id of ['destinations','start','end','returnDate','trip','nights','adults','infants','childrenAges','budget','cabin','departureAfter','departureBefore','alertMode','discount','quietStart','quietEnd','dailyLimit'])if(d[id]!==undefined&&d[id]!==null)$(id).value=d[id];$('maxStops').value=d.maxStops;$('needsBag').checked=d.needsBag;for(const input of $('days').querySelectorAll('input'))input.checked=d.weekdays.includes(Number(input.value));mode=d.mode;purpose='watch';update();$('searchForm').scrollIntoView({behavior:'smooth'});result('בחר את העדפות ההתראה ולחץ על שמירת המעקב.');};
+$('searchForm').onsubmit=e=>{e.preventDefault();if(purpose==='live')searchNow();else saveWatch();};
+function freeSourcePanel(item){
+ const box=document.createElement('section');box.className='notice';
+ const heading=document.createElement('h3');heading.textContent='מקור חינמי נוסף: OctoTrip';box.append(heading);
+ const q=item.query,c=item.comparison;
+ const route=document.createElement('p');route.textContent=`TLV → ${q.destination} · ${q.date} → ${q.returnDate||'כיוון אחד'} · בקשה ל־${q.passengers} נוסעים`;box.append(route);
+ const states={'unavailable':'המקור לא היה זמין בסריקה האחרונה.','unsupported':'המקור אינו תומך באימות כל תנאי החיפוש הזה.','no-matches':'לא הוחזרו הצעות שעברו את סינון המסלול, התאריכים והעצירות.'};
+ const note=document.createElement('p');note.className='help';note.textContent=(states[c?.status]||c?.note||'טרם הושלמה בדיקה.')+' נבדק: '+new Date(item.checked_at).toLocaleString('he-IL');box.append(note);
+ for(const offer of c?.offers||[]){
+  const p=document.createElement('p');p.textContent=`$${offer.price.toFixed(2)} כפי שהוחזר מהמקור · ${offer.airline} · מוכר: ${offer.seller} · הלוך ${offer.outboundTime}, חזור ${offer.returnTime||'—'} · עצירות: ${offer.stops}/${offer.returnStops??'—'}`;box.append(p);
+  const baggage=document.createElement('p');baggage.className='help';baggage.textContent='כבודה לפי המקור: '+offer.baggage;box.append(baggage);
+  if(offer.bookingUrl&&Date.parse(c.expiresAt)>Date.now()){
+   const a=document.createElement('a');a.href=offer.bookingUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='בדיקת מחיר והרכב אצל המוכר (קישור שותפים של OctoTrip)';box.append(a);
+  }else{const expired=document.createElement('p');expired.className='help';expired.textContent='תוקף קישור ההצעה חלף. המחיר מוצג כתצפית בלבד.';box.append(expired);}
+ }
+ if(item.route_context?.status==='ok'){
+  const context=item.route_context,p=document.createElement('p');p.className='help';
+  p.textContent=`הקשר היסטורי למסלול — Piratefly: חציון €${context.median.toFixed(2)} · ${context.observations} תצפיות · עודכן ${new Date(context.updatedAt).toLocaleString('he-IL')}. ${context.note}`;box.append(p);
+  const a=document.createElement('a');a.href='https://piratefly.com/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='מקור היסטוריית המסלול: Piratefly';box.append(a);
+ }
+ return box;
+}
+function comparisonPanel(row){
+ const panel=document.createElement('details');
+ const summary=document.createElement('summary');summary.textContent='השוואה לאתרים נוספים וחישוב הפרש';panel.append(summary);
+ const q=row.query;
+ const note=document.createElement('p');note.className='help';
+ const ages=(q.passengersDetail||[]).filter(p=>p.type==='child').map(p=>p.age).join(', ');
+ note.textContent=`בקשת החיפוש: ${q.passengers} נוסעים${ages?' · גילי ילדים: '+ages:''} · ${q.maxStops===0?'ישיר בלבד':'עד '+q.maxStops+' עצירות'} · ${q.cabin||'economy'}. הקישורים פותחים את המסלול והתאריכים. בכל אתר יש לוודא נוסעים, גילאים, מחלקה, כבודה ומספר עצירות. טרולי אינו בהכרח כלול. אין משיכת מחירים אוטומטית מאתרים אלה.`;
+ panel.append(note);
+ const base=document.createElement('p');base.textContent=`Soar: $${Number(row.usd).toFixed(2)} לכל ההרכב, נצפה ${new Date(row.observed_at).toLocaleString('he-IL')}. בסיס היסטורי להשוואה; מחירו הנוכחי עשוי להשתנות.`;panel.append(base);
+ for(const link of row.comparisons||[]){
+  const section=document.createElement('div');section.style.marginTop='16px';
+  const a=document.createElement('a');a.textContent='פתיחת החיפוש ב־'+link.name;a.href=link.url;a.target='_blank';a.rel='noopener noreferrer';section.append(a);
+  const label=document.createElement('label');label.style.marginTop='10px';label.textContent='מחיר כולל בדולרים שמצאת ב־'+link.name+' — לכל ההרכב ולכל כיווני הטיסה';
+  const input=document.createElement('input');input.type='number';input.min='0.01';input.step='0.01';input.placeholder='הזנה ידנית, כולל תוספות כבודה';input.inputMode='decimal';label.append(input);section.append(label);
+  const verifiedLabel=document.createElement('label');verifiedLabel.className='toggle';
+  const verified=document.createElement('input');verified.type='checkbox';verifiedLabel.append(verified,document.createTextNode('בדקתי שזה אותו הרכב, אותם תאריכים ותנאי טיסה וכבודה'));section.append(verifiedLabel);
+  const output=document.createElement('p');output.className='help';output.setAttribute('aria-live','polite');section.append(output);
+  const update=()=>{const price=Number(input.value),basePrice=Number(row.usd);
+   if(!input.value){output.textContent='טרם הוזן מחיר מהאתר הזה.';return;}
+   if(!input.validity.valid||!Number.isFinite(price)||price<=0||!Number.isFinite(basePrice)||basePrice<=0){output.textContent='הזן מחיר כולל חיובי בדולרים.';return;}
+   if(!verified.checked){output.textContent='יש לאשר שתנאי ההשוואה תואמים לפני חישוב ההפרש.';return;}
+   const delta=price-basePrice;
+   output.textContent=Math.abs(delta)<0.005?'הסכום שהזנת זהה למחיר Soar שנצפה.':`הסכום שהזנת ${delta<0?'נמוך':'גבוה'} ממחיר Soar שנצפה ב־$${Math.abs(delta).toFixed(2)} (${(Math.abs(delta)/basePrice*100).toFixed(1)}%).`;
+   output.textContent+=' חישוב לפי הזנה ידנית בלבד; אינו מוכיח שזה המחיר הזול בשוק.';
+  };
+  input.oninput=update;verified.onchange=update;update();panel.append(section);
+ }
+ const foot=document.createElement('p');foot.className='help';foot.textContent='המחירים שהזנת מיועדים לחישוב במסך הזה ואינם נשמרים. יש להשוות באותו מטבע ובזמן סמוך.';panel.append(foot);
+ return panel;
+}
+async function loadWatches(){try{const r=await request('GET');$('watches').replaceChildren();if(!r.watches.length){$('watches').textContent='אין מעקבים עדיין. מלא את הטופס כדי להתחיל.';return;}for(const w of r.watches){const box=document.createElement('div');box.className='watch'+(w.active?'':' paused');const badge=document.createElement('span');badge.className='pill';badge.textContent=w.expired?'הטווח הסתיים':w.active?(w.onceOnly?(w.scanned+w.expiredUnscanned>=w.total?'הסריקה הסתיימה':'סריקה חד־פעמית'):'מעקב פעיל'):'מושהה';const title=document.createElement('p');title.textContent=w.label;const progress=document.createElement('p');progress.className='help';progress.textContent=`נסרקו בהצלחה ${w.scanned} מתוך ${w.total} · חיפושים עם שגיאה אחרונה: ${w.failures} · חלפו לפני סריקה: ${w.expiredUnscanned||0}`;box.append(badge,title,progress);for(const [label,action]of [['תוצאות שנצפו','results'],[w.active?'השהיה':'חידוש',w.active?'pause':'resume'],['מחיקה','delete']]){const b=document.createElement('button');b.type='button';b.className='subtle';b.textContent=label;b.onclick=async()=>{if(action==='results'){b.disabled=true;try{const r=await request('GET',null,'?watch='+encodeURIComponent(w.id));const details=document.createElement('div');details.className='notice';const heading=document.createElement('p');heading.textContent='תצפיות המחיר האחרונות, מהזולה ליקרה. אלה מחירים שנצפו בעבר, לא בדיקה חיה. יש לפתוח את ההצעה ולאמת מחדש.';details.append(heading);if(!r.results.length){const p=document.createElement('p');p.textContent='עדיין אין תוצאות מתאימות שנצפו. הסריקה מתבצעת בהדרגה.';details.append(p);}for(const item of r.externalResults||[])details.append(freeSourcePanel(item));for(const row of r.results){const p=document.createElement('p');p.textContent=`${row.query.destination} · ${row.query.date} → ${row.query.returnDate||'כיוון אחד'} · $${Number(row.usd).toFixed(2)} לכל ההרכב · נצפה ${new Date(row.observed_at).toLocaleString('he-IL')}`;details.append(p);if(row.offer.checkoutUrl&&new Date(row.offer.expiresAt)>new Date()){const a=document.createElement('a');a.textContent='פתיחת ההצעה אצל הספק';a.href=row.offer.checkoutUrl;a.target='_blank';a.rel='noopener noreferrer';details.append(a);}details.append(comparisonPanel(row));}box.querySelector('.notice')?.remove();box.append(details);}catch(e){result(e.message,true);}finally{b.disabled=false;}return;}if(action==='delete'&&!confirm('למחוק את המעקב ואת ההתראות השמורות שלו?'))return;b.disabled=true;try{await request('POST',{action,id:w.id});await loadWatches();}catch(e){result(e.message,true);b.disabled=false;}};box.append(b);}$('watches').append(box);}}catch(e){$('watches').textContent=e.message;}}
+
+$('refresh').onclick=loadWatches;loadWatches();
+$('logout').onclick=async()=>{try{liveController?.abort();await authReady;const r=await fetch('/.netlify/functions/private-auth',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-csrf-token':csrf},body:JSON.stringify({action:'logout'})});if(!r.ok)throw Error('היציאה נכשלה.');location.replace('/');}catch(e){result(e.message,true);}};
+</script></body></html>

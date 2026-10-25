@@ -1,0 +1,52 @@
+import {destinationLabel} from '../../lib/destinations.js';
+import {envValue} from '../../lib/env.js';
+import {authorizeOwner} from '../../lib/private-auth.js';
+import {getPrivateRepository} from '../../lib/private-db.js';
+import {livePlan,sameItinerary} from '../../lib/live-search.js';
+import {todayInIsrael} from '../../lib/dateparse.js';
+import {searchFlights} from '../../lib/soar.js';
+import {searchOctotrip} from '../../lib/free-sources.js';
+import {getUsdToIls} from '../../lib/fx.js';
+import {providerPayload,selectOffers} from '../../lib/offers.js';
+import {buildComparisonLinks} from '../../lib/links.js';
+export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue,soar=searchFlights,octo=searchOctotrip,fx=getUsdToIls,today=todayInIsrael}={}){return async req=>{
+ const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
+ if(req.method!=='POST')return json({error:'Method not allowed'},405);
+ try{authorizeOwner(req,await getOwnerRepo().getOwner(),{secret:env('WEBHOOK_SECRET'),token:env('TELEGRAM_BOT_TOKEN'),siteUrl:env('URL')});}catch{return json({error:'נדרשת כניסה לאתר הפרטי.'},401);}
+ if(env('CONTEXT')!=='production')return json({error:'החיפוש זמין בכתובת האתר הקבועה.'},403);
+ let body,plan;
+ try{const raw=await req.text();if(raw.length>20000)return json({error:'בקשה גדולה מדי.'},413);body=JSON.parse(raw);plan=livePlan(body.criteria,today());}catch(e){return json({error:e instanceof SyntaxError?'בקשה לא תקינה.':e.message},400);}
+ const {criteria,tasks}=plan;
+ if(body.index===undefined)return json({count:tasks.length,queries:tasks.map(t=>t.query)});
+ if(!Number.isInteger(body.index)||body.index<0||body.index>=tasks.length)return json({error:'בחירת חיפוש לא תקינה.'},400);
+ const q={...tasks[body.index].query,destinationLabel:destinationLabel(tasks[body.index].query.destination)};
+ const abort=new AbortController(),signal=AbortSignal.any([abort.signal,req.signal,AbortSignal.timeout(50000)]);
+ const bounded=promise=>new Promise((resolve,reject)=>{
+  const cancelled=()=>reject(new Error('Search interrupted'));if(signal.aborted){cancelled();return;}
+  signal.addEventListener('abort',cancelled,{once:true});promise.then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancelled));
+ });
+ const encoder=new TextEncoder();let open=true;
+ const stream=new ReadableStream({
+  async start(controller){
+   const emit=data=>{if(open&&!signal.aborted)try{controller.enqueue(encoder.encode(JSON.stringify(data)+'\n'));}catch{open=false;abort.abort();}};
+   emit({type:'query',index:body.index,query:q,links:buildComparisonLinks(q)});
+   const ratePromise=fx().catch(()=>null);
+   await Promise.allSettled([
+    (async()=>{
+     try{
+      const [raw,rate]=await bounded(Promise.all([soar({...q,background:true,timeoutMs:35000,signal}),ratePromise]));
+      const payload=providerPayload(raw);if(raw?.isError||!payload||payload.error||payload.mode==='test'||!Array.isArray(payload.offers))throw Error('Invalid production offers');
+      const offers=selectOffers({structuredContent:{...payload,offers:payload.offers.filter(o=>sameItinerary(o,q))},searchRequest:raw.searchRequest},{...q,strictBag:q.needsBag,budget:criteria.budget},rate).slice(0,8);
+      emit({type:'source',source:'Soar',query:q,status:offers.length?'ok':criteria.budget&&!rate?'fx-unavailable':'no-matches',offers,rate,checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});
+     }catch{emit({type:'source',source:'Soar',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}
+    })(),
+    (async()=>{try{const result=await bounded(octo(q,{timeoutMs:45000,signal}));emit({type:'source',source:'OctoTrip',query:q,...result,budgetUnverified:criteria.budget>0,checkedAt:result.checkedAt??new Date().toISOString(),links:buildComparisonLinks(q)});}catch{emit({type:'source',source:'OctoTrip',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}})(),
+   ]);
+   emit({type:'done',index:body.index});if(open){open=false;try{controller.close();}catch{}}
+  },
+  cancel(){open=false;abort.abort();},
+ });
+ return new Response(stream,{headers:{'content-type':'application/x-ndjson; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
+};}
+export default createLiveSearch();
+export const config={rateLimit:{action:'rate_limit',aggregateBy:'domain',windowLimit:24,windowSize:60}};

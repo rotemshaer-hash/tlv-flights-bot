@@ -1,6 +1,11 @@
 [build]
-  command = "npm install"
+  command = "npm ci"
   publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
+  included_files = ["lib/pages/*.html", "lib/comparison.js"]
+  external_node_modules = ["@netlify/database"]

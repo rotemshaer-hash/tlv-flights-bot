@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {livePlan,sameItinerary} from '../lib/live-search.js';
+import {createLiveSearch} from '../netlify/functions/live-search.js';
+import {issueSession,COOKIE} from '../lib/private-auth.js';
+const owner={owner_id:77,session_version:1},secret='local-test-only-secret-at-least-thirty-two-characters',site='https://private.test';
+const criteria={mode:'exact',destinations:'מינכן',start:'2027-01-15',returnDate:'2027-01-18',trip:'roundtrip',adults:2,directOnly:true,maxStops:0};
+const validOffer=(price=100)=>({total_amount:String(price),total_currency:'USD',passenger_count:2,airline:'Example',slices:[{origin:'TLV',destination:'MUC',departure:'2027-01-15T10:00:00',arrival:'2027-01-15T13:00:00',segments:[{}]},{origin:'MUC',destination:'TLV',departure:'2027-01-18T15:00:00',arrival:'2027-01-18T19:00:00',segments:[{}]}],checkout_url:'https://rift.co/flights/qa',baggage_carry_on:1});
+const raw=offers=>({searchRequest:{passengers:2},structuredContent:{mode:'prod',offers}});
+function setup(overrides={}){
+ const session=issueSession(owner,secret);
+ const env=k=>({CONTEXT:'production',WEBHOOK_SECRET:secret,URL:site,TELEGRAM_BOT_TOKEN:'test'})[k];
+ const handler=createLiveSearch({getOwnerRepo:()=>({getOwner:async()=>owner}),env,today:()=> '2026-10-25',soar:async()=>raw([validOffer()]),octo:async()=>({status:'no-matches',offers:[]}),fx:async()=>3.5,...overrides});
+ const req=(body,headers={})=>new Request(site+'/.netlify/functions/live-search',{method:'POST',headers:{cookie:`${COOKIE}=${session.value}`,origin:site,'x-csrf-token':session.payload.csrf,...headers},body:JSON.stringify(body)});
+ return {handler,req};
+}
+test('live planning distinguishes exact, flexible and yearly and never silently samples',()=>{
+ assert.equal(livePlan(criteria,'2026-10-25').tasks.length,1);
+ assert.equal(livePlan({...criteria,mode:'range',start:'2027-01-15',end:'2027-01-17',nights:'3,5',destinations:'מינכן,וינה'},'2026-10-25').tasks.length,12);
+ assert.throws(()=>livePlan({...criteria,mode:'range',end:'2027-01-18',nights:'3,5',destinations:'מינכן,וינה'},'2026-10-25'),/16 בדיקות/);
+ assert.throws(()=>livePlan({...criteria,mode:'year'},'2026-10-25'),/מעקב אוטומטי/);
+ assert.throws(()=>livePlan({...criteria,returnDate:null},'2026-10-25'),/תאריך חזרה/);
+ assert.equal(livePlan({...criteria,trip:'oneway',returnDate:null},'2026-10-25').tasks[0].query.returnDate,null);
+});
+test('live endpoint rejects strangers, bad CSRF and nonproduction before any search',async()=>{
+ let calls=0;const {handler,req}=setup({soar:async()=>{calls++;}});
+ assert.equal((await handler(new Request(site,{method:'POST',body:'{}'}))).status,401);
+ assert.equal((await handler(req({criteria},{'x-csrf-token':'bad'}))).status,401);
+ assert.equal(calls,0);
+ const preview=setup({env:k=>({CONTEXT:'deploy-preview',WEBHOOK_SECRET:secret,URL:site})[k]});assert.equal((await preview.handler(preview.req({criteria}))).status,403);
+});
+test('live plan returns all queries without provider calls or a saved watch',async()=>{
+ let called=false;const {handler,req}=setup({soar:async()=>{called=true;}});const r=await handler(req({criteria}));assert.equal(r.status,200);assert.equal((await r.json()).count,1);assert.equal(called,false);
+ assert.equal((await handler(req({criteria,index:99}))).status,400);
+});
+test('source replies stream as they arrive and one outage does not discard the other',async()=>{
+ let release;const wait=new Promise(r=>release=r);const {handler,req}=setup({octo:async()=>{await wait;throw Error('outage');}});
+ const response=await handler(req({criteria,index:0}));assert.match(response.headers.get('content-type'),/ndjson/);const reader=response.body.getReader(),decoder=new TextDecoder();let body='';
+ while(!body.includes('"source":"Soar"'))body+=decoder.decode((await reader.read()).value);
+ assert.match(body,/"totalUsd":100/);assert.match(body,/"carryOnBags":1/);assert.doesNotMatch(body,/"source":"OctoTrip"/);
+ release();while(true){const item=await reader.read();if(item.done)break;body+=decoder.decode(item.value);}
+ const events=body.trim().split('\n').map(JSON.parse);assert.equal(events.filter(x=>x.type==='source').length,2);assert.equal(events.find(x=>x.source==='OctoTrip').status,'unavailable');assert.equal(events.at(-1).type,'done');
+});
+test('live result enforces itinerary, return date and confirmed whole-group budget',async()=>{
+ const wrong=validOffer(1);wrong.slices[1].departure='2027-01-19T15:00:00';const unknown=validOffer(2);unknown.passenger_count=1;
+ const {handler,req}=setup({soar:async()=>raw([wrong,unknown,validOffer(100),validOffer(200)])});
+ const events=(await (await handler(req({criteria:{...criteria,budget:400},index:0}))).text()).trim().split('\n').map(JSON.parse);
+ const result=events.find(x=>x.source==='Soar');assert.equal(result.offers.length,1);assert.equal(result.offers[0].totalUsd,100);
+ assert.equal(sameItinerary(wrong,events[0].query),false);
+});
+test('aborting a live search stops waiting without creating a queued scan',async()=>{
+ const {handler,req}=setup({octo:async()=>new Promise(()=>{})});const request=req({criteria,index:0});const controller=new AbortController();
+ const response=await handler(new Request(request,{signal:controller.signal}));const reader=response.body.getReader();let body='';const decoder=new TextDecoder();while(!body.includes('"source":"Soar"'))body+=decoder.decode((await reader.read()).value);controller.abort();
+ assert.equal((await reader.read()).done,true);
+});
+
+test('city-code searches accept an airport in that city, not an unrelated route',()=>{
+ const q={destination:'ROM',date:'2027-01-15',returnDate:'2027-01-18'};
+ const raw=validOffer();raw.slices[0].destination='FCO';raw.slices[1].origin='FCO';assert.equal(sameItinerary(raw,q),true);
+ raw.slices[0].destination='MUC';assert.equal(sameItinerary(raw,q),false);
+});

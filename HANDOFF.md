@@ -1,0 +1,134 @@
+# HANDOFF — הטיסות שלי, גרסה פרטית 4.0.1 — 24.10.2026
+
+## עדכון פריסה — בוצע
+
+- הושלמה התחברות רשמית ל־Netlify CLI באמצעות אישור המשתמש.
+- האתר הקיים: tlv-flights-bot, מזהה 21dfadae-e6a8-4e8c-bc45-da7eff549d82.
+- כתובת פעילה: https://tlv-flights-bot.netlify.app
+- פריסת ייצור מוצלחת: 6add0fba8c10ccb2afe7deaf.
+- יומן: https://app.netlify.com/projects/tlv-flights-bot/deploys/6add0fba8c10ccb2afe7deaf
+- שתי המיגרציות סומנו applied בענף production.
+- setup הושלם: ok:true, menuOk:true; ה־webhook הוא הכתובת הקבועה של האתר.
+- GET / מציג דף כניסה בלבד. API אימות החזיר 200, configured:false, paired:false.
+- API חיפושים ללא זיהוי החזיר 401; כתובת הקובץ הפנימי החזירה 404.
+- לא נבחרה סיסמה ולא הוגדר בעלים: פעולות אלה נותרו למשתמש באתר.
+- לא נשלחו הודעות טלגרם ולא בוצעה רכישת טיסה.
+- הקוד לא נדחף ל־GitHub; ה־ZIP המעודכן הוא עותק המקור למסירה.
+
+בתהליך נמצא שמשתני CONTEXT ו־URL אינם תמיד זמינים ב־process.env בזמן ריצה.
+נוספה תלות @netlify/functions, ו־lib/env.js נעזר בהקשר הבקשה דרך getContext().
+נבדק שהטיוטה דוחה את API ההגדרה ב־403, בעוד ייצור מאפשר גישה לדף ההגדרה.
+נוספו שתי בדיקות: סך הכול 63 בדיקות עברו לפני פריסת הייצור.
+
+## מה נמסר
+
+אתר אישי לשימוש הבעלים בלבד. האתר הוא הממשק הראשי; Telegram מקבל התראות.
+נשמרו החיפוש המקיף, תוכנית 365 הימים, ההיסטוריה והמעקבים מגרסה 3.0.
+
+הגרסה נכתבה ונבדקה מקומית ובהמשך פורסמה, כמפורט בעדכון הפריסה לעיל.
+ההיסטוריה הבאה מתארת את מסירת הקוד הראשונית; עדכון הפריסה הוא המצב העדכני.
+
+## שלב ההפעלה שחסר
+
+האתר ומסד הנתונים כבר הועלו. נשאר לבחור סיסמה ולחבר את חשבון הבעלים בטופס באתר.
+הצעדים המלאים להעלאה חוזרת נשמרים להלן לצורכי המשך.
+README כולל את השלבים המלאים. תקציר:
+
+1. פריסת טיוטה, בדיקת Database והמיגרציות, ואז פריסת ייצור.
+2. WEBHOOK_SECRET אקראי, 32 תווים לפחות; אם הוחלף, פריסה ורישום מחדש דרך setup.
+3. באתר: הגדרה ראשונית עם אותו secret ובחירת סיסמת כניסה של 12 תווים לפחות.
+4. שליחת פקודת /pair שהאתר מציג לבוט, מהטלגרם של הבעלים. קוד לעשר דקות ולחיבור אחד.
+5. כניסה לאתר בסיסמה, יצירת חיפוש קטן ובדיקת קבלת התראה אמיתית לפני הרחבה לשנה.
+
+אין לשלוח סודות בצ׳אט. אין ליצור חשבון או בוט חדש. Database עשוי לצרוך קרדיטים;
+לא הופעל שירות בתשלום במסגרת הכנת הקוד.
+
+## מבנה הפרטיות
+
+- שני דפי HTML נמצאים ב־lib/pages, מחוץ לתיקיית public.
+- הפונקציה private-site משרתת /, /app ו־/index.html; בלי session היא מחזירה דף כניסה בלבד.
+- cookie חתום, HttpOnly, Secure, SameSite=Strict, 12 שעות; גרסת session במסד נתונים.
+- סיסמה: scrypt, מלח אקראי, ללא סיסמה גלויה. אימות Origin ו־CSRF לפעולות cookie.
+- הגדרה ואיפוס דורשים WEBHOOK_SECRET; התשובה אינה מחזירה אותו או את הסיסמה.
+- הקוד החד־פעמי נשמר כ־SHA-256, עם תפוגה. ה־UPDATE מתנה owner_id IS NULL,
+  ולכן שני חשבונות אינם יכולים לתפוס בעלות בו־זמנית, ואי אפשר להחליף בעלים בקוד נוסף.
+- איפוס סיסמה ויציאה מבטלים כניסות קודמות; איפוס אינו משנה את חשבון Telegram המחובר.
+- ה־webhook דוחה משתמש אחר וקבוצות לפני הפעלת אשף החיפוש.
+- API חיפוש דורש owner דרך session או initData חתום ומוגבל לבעלים.
+- תור הסריקה, בחירת מנויים ושליחת התראות מסוננים לבעלים גם בשכבת SQL.
+- בלי בעלים מחובר אין סריקות או שליחה, גם אם קיימים מנויים מגרסה קודמת.
+- אין הרשמה ציבורית. דף הכניסה עצמו נגיש; הוא אינו מכיל נתונים אישיים.
+- אין להפעיל חסימת תעבורה לכל הפרויקט בלי להחריג webhook: הדבר עלול לחסום Telegram.
+
+## מסד נתונים ומיגרציות
+
+אין לערוך את המיגרציה הקודמת לאחר שהוחלה. נוסף קובץ חדש:
+20261025001000_private_owner.sql — בעלים יחיד וגיבובי סיסמה/קוד, וניסיונות כניסה.
+תיקיית lib/pages כלולה ב־included_files ב־netlify.toml.
+חבילת @netlify/database נשארת external למניעת dynamic require ב־ESM.
+
+## בדיקות שהושלמו
+
+- 63 בדיקות אוטומטיות: החיפוש והמעקבים הקודמים, אימות סיסמה, חתימת cookie,
+  תוקף וגרסת כניסה, CSRF/Origin, חסימת Telegram אחר, הגשת HTML מוגנת,
+  הגבלת ניסיונות, זוגיות חד־פעמית, שימור בעלים באיפוס ופעילות סורק לבעלים בלבד.
+- המיגרציות ותהליכי ה־SQL נבדקו בפועל ב־PGlite מקומי.
+- בדיקת דפדפן מלאה עם HTTP handlers ומסד נתונים מקומי אמיתי:
+  הגדרה ראשונית → קוד חיבור → אירוע Telegram מדומה ומשלוח אישור מדומה →
+  כניסה בסיסמה → יצירת 365 משימות → חסימת דפדפן אחר → יציאה וביטול גישה.
+- בבדיקת הדפדפן נאכפו בדיקות אבטחת Origin רגילות; לא נעשה שימוש ב־disable-web-security.
+- נבדקו תצוגת 390 פיקסלים ו־1440 פיקסלים וללא גלילה אופקית בבדיקה.
+- צילומי המסך שימשו לביקורת פנימית בלבד ואינם חלק מהמסירה.
+- נבנו שבע פונקציות וכולן נטענו בהצלחה לאחר הבנייה. הפונקציה הבנויה
+  קראה את שני דפי ה־HTML ובחרה נכון דף כניסה ללא cookie ודף יישום עם cookie תקף.
+- בעת עדכון ריפו קיים יש למחוק את public/index.html הישן, ולא רק להוסיף קבצים.
+
+## טרם נבדק
+
+שמירת cookie במכשיר המשתמש,
+Web App בתוך לקוחות Telegram שונים, חיבור בעלים אמיתי, משלוח הודעות אמיתי,
+זמני מקור הטיסות בעבודה שנתית ועומס. אין להציג את הגרסה כפעילה לפני השלמתם.
+
+## מגבלות מנוע החיפוש שנשארו
+
+מקור Soar יחיד, דולר והמרה להמחשה. זיהוי חריגה דורש לפחות 7 ימי תצפית
+לאותה בקשה בתוך 30 יום, סף אחוזים וגם חיסכון של 50$; אינו מחיר השוק כולו.
+365 תאריכי יציאה הם תור מדורג, לא סריקה מיידית. ברירת המחדל שש קריאות בשעה;
+61 שעות לפחות ל־365 משימות בתור פנוי, לפני שגיאות/חיפושים אחרים.
+אין רכישה אוטומטית או הבטחת זמינות/התרעה על כל הזדמנות.
+
+
+## City names update — 2026-10-24
+Fixed מינכן, added German/Austrian/Philippine and other city names in Hebrew/English, spelling aliases and Unicode normalization. Search field suggestions come from the same server destination list; unknown-city errors identify the failed input. 63 tests and city alias checks passed.
+
+
+## External comparison — 2026-10-25
+Added route/date links for Google Flights, Skyscanner, KAYAK to API results and Telegram alerts. No external live-price API connected. Dashboard per-result manual USD total calculator requires matching-trip confirmation before showing amount/percentage difference from timestamped Soar observation. Manual values are not persisted or used for alerts. All 63 tests pass. Browser verification blocked by Chromium extraction permissions; no live deploy yet (CLI auth ticket pending).
+
+
+## Free sources v4.1.0 — 2026-10-25
+Connected public OctoTrip MCP (no key) with actual TLV–MUC sample verified, query echo validation, both-leg route/date/stop filtering, bounded timeouts and safe affiliate redirect URLs. Child ages 12+ map to adult category; exact child-age and baggage allocation still require seller verification. Provider price basis is unspecified: never multiply it, label it whole-party, compute automatic savings, or mix it into Soar history/alerts. Unsupported first/premium cabins and required checked-bag filters skip this source.
+Connected Piratefly free REST for route-only historical context; cache 24h, at most 20 distinct route checks per rolling day in this private database. Attribute Piratefly CC BY 4.0. Never use this general route median as exact-date/group/direct/bag baseline.
+New migration 20261025013000_free_sources creates task comparisons (cascade delete) and daily route context. Worker collects both independently before Soar; failures do not block primary scanning. Only owner-associated active tasks are selected by existing scanner. Source results are owner-protected and accessible even without a Soar quote. Telegram automatic alerts remain based on Soar only; Google/Skyscanner/KAYAK route links included.
+68 automated tests pass including real PGlite migration, source isolation, daily limit, itinerary/headcount/currency/URL validation. Mobile390 and desktop1280 browser checks passed including manual comparison gate/delta and source labels.
+SerpApi verified free tier250 searches/month but NOT connected: requires the owner's account/API key. Travelpayouts cached data requires owner signup/token; not connected. FlightPowers free OAuth source is limited and intended for personal interactive use, not shipped scan automation. No paid fallback.
+
+Production published: deploy 6add1e9723a476f8d6d11b6f; ready, migration applied on production. Public auth status configured=true, paired=true, unauthenticated=false access; source repo on GitHub still not updated because GitHub access unavailable. Latest source archive contains this deployment.
+
+
+## Immediate private search v4.2.0 — 2026-10-25
+New owner-only POST live-search endpoint: plan validation then one streamed NDJSON request per itinerary, 2 browser requests in parallel. Soar and OctoTrip run concurrently with independent replies and bounded deadlines (35s/45s, overall50s). No saved watch, alerts or monitor queue in this path. Owner cookie or signed Telegram identity plus CSRF/Origin checks; production-only and Netlify24 requests/min domain gate. Live plans cover every selected combination up to12; wider plans reject explicitly instead of sampling. Annual searches use the existing background monitor.
+Default UI now opens Live + Exact dates. Separate purpose buttons Live/Watch. Exact shows departure/return; Flexible shows departure interval/nights/optional weekdays; Year switches to Watch and hides exact dates. Added upcoming Thu–Sun weekend preset, next-week preset, source filter, streaming progress, cancel, and conversion of the last live criteria into an editable monitor. Children/infants and advanced baggage/time/cabin settings collapse by default. Removed the misleading queued once-only button from the UI; older once-only monitors still supported in backend/history. Alerts shown only in Watch mode.
+Soar live quotes validate itinerary dates/routes (including metropolitan city-code airports) before display, expose leg times and reported cabin-bag count. Price basis and source remain explicit, and OctoTrip unidentified group pricing is never merged with confirmed group totals.
+75 automated tests pass: auth/CSRF, complete live planning/caps, streaming before slow source completion, provider failure isolation, itinerary and group-budget checks, cancellation. Real HTTP+SQL Playwright QA passed: live results create no watch, convert-to-watch does, Exact/Flexible/Year change fields, source filter, cancel, unauthorized access. Tested390/768/1440 widths with no horizontal overflow. Screenshots are QA only. Actual source call on TLV–MUC Nov5–8 returned5 Soar offers around15s and3 OctoTrip offers around28s; these are observations, not latency guarantees. No actual booking or test Telegram message sent.
+
+Deployment status for v4.2.0: implementation and tests complete; deploy attempt did not publish because CLI authentication was missing and the prior auth ticket is now denied. Existing production remains v4.1.0 deploy6add1e9723a476f8d6d11b6f. Await fresh Netlify user authorization, then deploy --context production --prod and verify the live-search endpoint rejects unauthenticated POST with401 and root stays login-only. No schema migration is required for v4.2.0.
+
+
+## Accessible comparison v4.3.0 — 2026-10-25
+Added lib/comparison.js shared model with known group-total ranking, current price validity, same-query peer groups and dollar/percentage deltas. Unknown price basis, stale observations and different itinerary/passenger/filter groups never receive false comparison deltas. Equal cheapest prices tie. Lowest overall summary identifies the chosen destination/dates and refers only to received quotes.
+Live results are now a semantic table with airline, seller, source provenance, dates/leg times, stops, baggage, confirmed total or unknown basis warning, price difference, and expandable conditions/booking detail. Rates remain approximate. Refund/change eligibility shown only for booleans explicitly returned, no invented fees. Normalizers expose fare brand/flight numbers and OctoTrip leg arrival dates/times. Common carrier codes get readable airline names.
+RTL numbers and time arrows use Unicode isolates. Table rows become labeled blocks on phones; user can select wide table view. Sorting by total/airline/departure, source filter, cheapest highlight and live summary update as results stream. A concise 'what you get here' disclosure explains aggregation and private monitoring, without claiming proprietary fares or market-wide cheapest coverage.
+Netlify private-site injects the shared comparison model from the declared included file lib/comparison.js (raw file, avoiding minifier-dependent function serialization). It is not a public asset.
+80 automated tests pass, including known/unknown/stale/tied ranking and group-baseline isolation. Real HTTP+SQL Playwright tests pass for live streaming, no accidental watch creation, explicit watch conversion, table/delta correctness, unknown-price exclusion, wide/comfortable views, sorting/source filtering, details, cancellation and private access; mobile390, tablet768, desktop1440 no page overflow. Visual QA verified phone/desktop and RTL times. No screenshots are deliverables.
+Production unchanged at4.1.0. The current Netlify authorization request remains pending; its private link is shared only in chat. After owner authorization, run official netlify login --check, then deploy --context production --prod; verify published state, login-only unauthenticated root, live-search401 without auth, and included comparison model file. No schema migration is required.
