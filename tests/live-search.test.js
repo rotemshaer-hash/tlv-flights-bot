@@ -95,3 +95,8 @@ test('Google receives the authenticated owner and joins the same budgeted stream
  const events=(await (await handler(req({criteria:{...criteria,budget:400},index:0}))).text()).trim().split('\n').map(JSON.parse),g=events.find(e=>e.source==='Google Flights');assert.equal(g.offers.length,1);assert.equal(g.offers[0].totalUsd,100);assert.equal(g.rate,3.5);assert.equal(googleCalls,1);assert.equal(kiwiCalls,1);
  const refreshed=await (await handler(req({criteria,index:0,refreshSource:'Google Flights'}))).json();assert.equal(refreshed.offers.length,2);assert.equal(googleCalls,2);assert.equal(kiwiCalls,1);
 });
+
+test('targeted comparison authenticates, validates the selected flight before provider access and preserves budget/FX',async()=>{
+ let calls=0;const selection={legs:[{origin:'TLV',destination:'MUC',departure:criteria.start+'T10:00',arrival:criteria.start+'T13:00'},{origin:'MUC',destination:'TLV',departure:criteria.returnDate+'T15:00',arrival:criteria.returnDate+'T19:00'}],flightNumbers:['AB1','AB2']};const {handler,req}=setup({compareGoogle:async(q,flight,opts)=>{calls++;assert.equal(opts.ownerId,77);assert.equal(flight.flightNumbers[0],'AB1');return {source:'Google Flights',status:'ok',offers:[{totalUsd:100},{totalUsd:200}]};}});
+ assert.equal((await handler(new Request(site,{method:'POST',body:JSON.stringify({criteria,index:0,compareFlight:selection})}))).status,401);assert.equal((await handler(req({criteria,index:0,compareFlight:{}}))).status,400);assert.equal(calls,0);const r=await (await handler(req({criteria:{...criteria,budget:400},index:0,compareFlight:selection}))).json();assert.equal(r.offers.length,1);assert.equal(r.rate,3.5);assert.equal(calls,1);
+});

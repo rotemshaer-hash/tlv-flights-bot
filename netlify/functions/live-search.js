@@ -6,13 +6,13 @@ import {livePlan,sameItinerary} from '../../lib/live-search.js';
 import {todayInIsrael} from '../../lib/dateparse.js';
 import {searchFlights} from '../../lib/soar.js';
 import {searchSkiplagged} from '../../lib/skiplagged.js';
-import {searchGoogleFlights} from '../../lib/google-flights.js';
+import {searchGoogleFlights,searchPinnedGoogleFlight,googleSelection} from '../../lib/google-flights.js';
 import {searchKiwi} from '../../lib/kiwi.js';
 import {searchOctotrip} from '../../lib/free-sources.js';
 import {getUsdToIls} from '../../lib/fx.js';
 import {providerPayload,selectOffers} from '../../lib/offers.js';
 import {buildComparisonLinks} from '../../lib/links.js';
-export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue,soar=searchFlights,octo=searchOctotrip,kiwi=searchKiwi,skiplagged=searchSkiplagged,google=searchGoogleFlights,fx=getUsdToIls,today=todayInIsrael}={}){return async req=>{
+export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue,soar=searchFlights,octo=searchOctotrip,kiwi=searchKiwi,skiplagged=searchSkiplagged,google=searchGoogleFlights,compareGoogle=searchPinnedGoogleFlight,fx=getUsdToIls,today=todayInIsrael}={}){return async req=>{
  const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
  let ownerId;try{ownerId=authorizeOwner(req,await getOwnerRepo().getOwner(),{secret:env('WEBHOOK_SECRET'),token:env('TELEGRAM_BOT_TOKEN'),siteUrl:env('URL')}).id;}catch{return json({error:'נדרשת כניסה לאתר הפרטי.'},401);}
@@ -28,6 +28,10 @@ export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue
   const cancelled=()=>reject(new Error('Search interrupted'));if(signal.aborted){cancelled();return;}
   signal.addEventListener('abort',cancelled,{once:true});promise.then(resolve,reject).finally(()=>signal.removeEventListener('abort',cancelled));
  });
+ if(body.compareFlight!==undefined){
+  try{googleSelection(q,body.compareFlight);}catch{return json({error:'אפשר להשוות טיסה ישירה עם מספרי טיסות, מסלול ותאריכים תואמים בלבד.'},400);}
+  try{const [result,rate]=await bounded(Promise.all([compareGoogle(q,body.compareFlight,{signal,ownerId,apiKey:env('SERPAPI_API_KEY')}),fx().catch(()=>null)]));const offers=result.offers.filter(o=>!criteria.budget||rate&&o.totalUsd*rate<=criteria.budget);return json({type:'source',source:'Google Flights',query:q,...result,offers,status:offers.length?'ok':!['ok','no-matches'].includes(result.status)?result.status:criteria.budget&&!rate?'fx-unavailable':'no-matches',rate,links:buildComparisonLinks(q)});}catch{return json({error:'בדיקת המוכרים לא הושלמה. אפשר לנסות שוב מאוחר יותר.'},502);}
+ }
  if(body.refreshSource!==undefined){
   if(!['Kiwi','Skiplagged','Google Flights'].includes(body.refreshSource))return json({error:'מקור עדכון לא נתמך.'},400);
   try{const [result,rate]=await bounded(Promise.all([(body.refreshSource==='Google Flights'?google:body.refreshSource==='Kiwi'?kiwi:skiplagged)(q,{timeoutMs:40000,signal,ownerId,apiKey:env('SERPAPI_API_KEY')}),fx().catch(()=>null)]));const offers=result.offers.filter(o=>!criteria.budget||rate&&o.totalUsd*rate<=criteria.budget);return json({type:'source',source:body.refreshSource,query:q,...result,offers,status:offers.length?'ok':!['ok','no-matches'].includes(result.status)?result.status:criteria.budget&&!rate?'fx-unavailable':'no-matches',rate,links:buildComparisonLinks(q)});}catch{return json({error:'לא ניתן לעדכן את המחיר כרגע. נסה שוב.'},502);}
