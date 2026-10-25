@@ -26,3 +26,10 @@ test('equal lowest fares tie; errors and expired observations cannot masquerade 
  const rows=comparisonRows([event([offer(400),offer(400)]),event([offer(2)],{status:'unavailable'})],now);assert.equal(rows.length,2);assert.equal(rows.filter(r=>r.cheapest).length,2);
  assert.equal(comparisonRows([event([offer(1)])],now+16*60000)[0].verified,false);
 });
+
+test('reported TLS failure suppresses fresh and persisted Rift links while preserving prices',()=>{
+ const rows=comparisonRows([event([offer(400,{checkoutUrl:'https://rift.co/flights/old'})]),event([{price:450,bookingUrl:'https://mcp.octotrip.app/flights/r/example'}],{source:'OctoTrip'})],now);
+ assert.equal(rows[0].total,400);assert.equal(rows[0].bookingUrl,null);assert.match(rows[0].cautions.join(' '),/אזהרת אבטחה/);
+ assert.equal(rows[1].bookingUrl,'https://mcp.octotrip.app/flights/r/example');
+ assert.equal(comparisonRows([event([{price:450,bookingUrl:'https://rift.co/flights/old'}],{source:'OctoTrip'})],now)[0].bookingUrl,null);
+});

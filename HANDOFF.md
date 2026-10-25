@@ -132,3 +132,7 @@ RTL numbers and time arrows use Unicode isolates. Table rows become labeled bloc
 Netlify private-site injects the shared comparison model from the declared included file lib/comparison.js (raw file, avoiding minifier-dependent function serialization). It is not a public asset.
 80 automated tests pass, including known/unknown/stale/tied ranking and group-baseline isolation. Real HTTP+SQL Playwright tests pass for live streaming, no accidental watch creation, explicit watch conversion, table/delta correctness, unknown-price exclusion, wide/comfortable views, sorting/source filtering, details, cancellation and private access; mobile390, tablet768, desktop1440 no page overflow. Visual QA verified phone/desktop and RTL times. No screenshots are deliverables.
 Production unchanged at4.1.0. The current Netlify authorization request remains pending; its private link is shared only in chat. After owner authorization, run official netlify login --check, then deploy --context production --prod; verify published state, login-only unauthenticated root, live-search401 without auth, and included comparison model file. No schema migration is required.
+
+## 25.10.2026 — השהיית קישורי Rift
+
+לאחר דיווח הבעלים על NET::ERR_CERT_COMMON_NAME_INVALID, קישורי ההזמנה של Rift הושבתו זמנית. אין לשכתב דומיין או לעקוף TLS. המחירים וקישורי חיפוש ההשוואה נשארו; התוצאות מציגות הודעת הסבר. גם הצעות שמורות וכפתורי התראות ממתינות מסוננים. נדרש אימות תקינות אצל הספק לפני הפעלה מחדש. גרסה 4.3.0 הועלתה קודם בהצלחה בקומיט 9686c5c; השינוי הנוכחי הוא תיקון המשך.
