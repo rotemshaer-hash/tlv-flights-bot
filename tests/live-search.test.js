@@ -59,3 +59,10 @@ test('city-code searches accept an airport in that city, not an unrelated route'
  const raw=validOffer();raw.slices[0].destination='FCO';raw.slices[1].origin='FCO';assert.equal(sameItinerary(raw,q),true);
  raw.slices[0].destination='MUC';assert.equal(sameItinerary(raw,q),false);
 });
+
+test('both live sources carry the shared FX rate without classifying an unknown group price',async()=>{
+ const {handler,req}=setup({octo:async()=>({status:'ok',offers:[{price:123,priceBasis:'unspecified'}]})});
+ const events=(await (await handler(req({criteria,index:0}))).text()).trim().split('\n').map(JSON.parse);
+ for(const source of ['Soar','OctoTrip'])assert.equal(events.find(e=>e.source===source).rate,3.5);
+ assert.equal(events.find(e=>e.source==='OctoTrip').offers[0].priceBasis,'unspecified');
+});

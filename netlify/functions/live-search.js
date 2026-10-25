@@ -40,7 +40,7 @@ export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue
       emit({type:'source',source:'Soar',query:q,status:offers.length?'ok':criteria.budget&&!rate?'fx-unavailable':'no-matches',offers,rate,checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});
      }catch{emit({type:'source',source:'Soar',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}
     })(),
-    (async()=>{try{const result=await bounded(octo(q,{timeoutMs:45000,signal}));emit({type:'source',source:'OctoTrip',query:q,...result,budgetUnverified:criteria.budget>0,checkedAt:result.checkedAt??new Date().toISOString(),links:buildComparisonLinks(q)});}catch{emit({type:'source',source:'OctoTrip',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}})(),
+    (async()=>{try{const [result,rate]=await bounded(Promise.all([octo(q,{timeoutMs:45000,signal}),ratePromise]));emit({type:'source',source:'OctoTrip',query:q,...result,rate,budgetUnverified:criteria.budget>0,checkedAt:result.checkedAt??new Date().toISOString(),links:buildComparisonLinks(q)});}catch{emit({type:'source',source:'OctoTrip',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}})(),
    ]);
    emit({type:'done',index:body.index});if(open){open=false;try{controller.close();}catch{}}
   },
