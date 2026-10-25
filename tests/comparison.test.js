@@ -33,3 +33,8 @@ test('reported TLS failure suppresses fresh and persisted Rift links while prese
  assert.equal(rows[1].bookingUrl,'https://mcp.octotrip.app/flights/r/example');
  assert.equal(comparisonRows([event([{price:450,bookingUrl:'https://rift.co/flights/old'}],{source:'OctoTrip'})],now)[0].bookingUrl,null);
 });
+
+test('savings use the next strictly higher comparable total, excluding unknown prices and different trips',()=>{
+ const rows=comparisonRows([event([offer(400),offer(400),offer(520),offer(900)]),event([offer(2)],{query:{...query,date:'2027-01-16'}}),event([{price:1}],{source:'OctoTrip'})],now);
+ assert.equal(rows.find(r=>r.total===400).savingToNext,120);assert.equal(rows.find(r=>r.total===520).savingToNext,null);assert.equal(rows.find(r=>r.total===2).savingToNext,null);
+});

@@ -36,7 +36,7 @@ export function createLiveSearch({getOwnerRepo=getPrivateRepository,env=envValue
      try{
       const [raw,rate]=await bounded(Promise.all([soar({...q,background:true,timeoutMs:35000,signal}),ratePromise]));
       const payload=providerPayload(raw);if(raw?.isError||!payload||payload.error||payload.mode==='test'||!Array.isArray(payload.offers))throw Error('Invalid production offers');
-      const offers=selectOffers({structuredContent:{...payload,offers:payload.offers.filter(o=>sameItinerary(o,q))},searchRequest:raw.searchRequest},{...q,strictBag:q.needsBag,budget:criteria.budget},rate).slice(0,8);
+      const offers=selectOffers({structuredContent:{...payload,offers:payload.offers.filter(o=>sameItinerary(o,q))},searchRequest:raw.searchRequest},{...q,strictBag:q.needsBag,budget:criteria.budget},rate).slice(0,15);
       emit({type:'source',source:'Soar',query:q,status:offers.length?'ok':criteria.budget&&!rate?'fx-unavailable':'no-matches',offers,rate,checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});
      }catch{emit({type:'source',source:'Soar',query:q,status:'unavailable',offers:[],checkedAt:new Date().toISOString(),links:buildComparisonLinks(q)});}
     })(),
