@@ -43,3 +43,7 @@ test('unbookable cheaper observations never win or contribute to savings',()=>{
  const rows=comparisonRows([event([offer(400),offer(500)]),event([offer(1,{checkoutUrl:'https://rift.co/flights/old'})],{source:'Soar'}),event([offer(2,{checkoutUrl:'https://kiwi.com.evil.test/u/test'})])],now);
  assert.equal(rows[0].total,400);assert.equal(rows[0].savingToNext,100);for(const row of rows.filter(r=>r.total<10)){assert.equal(row.verified,false);assert.equal(row.cheapest,false);assert.equal(row.difference,null);}
 });
+test('an independently sourced comparable standard fare can outrank Kiwi with its own itinerary link',()=>{
+ const link='https://skiplagged.com/flights/TLV/MUC/2027-01-15/2027-01-18?adults=2#trip=EX1,EX2';
+ const rows=comparisonRows([event([offer(400)]),event([offer(300,{checkoutUrl:link,seller:'Skiplagged'})],{source:'Skiplagged'})],now);assert.equal(rows[0].source,'Skiplagged');assert.equal(rows[0].globalCheapest,true);assert.equal(rows[1].difference,100);
+});

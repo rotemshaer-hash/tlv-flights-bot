@@ -10,7 +10,7 @@ const raw=offers=>({searchRequest:{passengers:2},structuredContent:{mode:'prod',
 function setup(overrides={}){
  const session=issueSession(owner,secret);
  const env=k=>({CONTEXT:'production',WEBHOOK_SECRET:secret,URL:site,TELEGRAM_BOT_TOKEN:'test'})[k];
- const handler=createLiveSearch({getOwnerRepo:()=>({getOwner:async()=>owner}),env,today:()=> '2026-10-25',soar:async()=>raw([validOffer()]),kiwi:async()=>({source:'Kiwi',status:'no-matches',offers:[],checkedAt:new Date().toISOString()}),octo:async()=>({status:'no-matches',offers:[]}),fx:async()=>3.5,...overrides});
+ const handler=createLiveSearch({getOwnerRepo:()=>({getOwner:async()=>owner}),env,today:()=> '2026-10-25',soar:async()=>raw([validOffer()]),skiplagged:async()=>({source:'Skiplagged',status:'unsupported',offers:[]}),kiwi:async()=>({source:'Kiwi',status:'no-matches',offers:[],checkedAt:new Date().toISOString()}),octo:async()=>({status:'no-matches',offers:[]}),fx:async()=>3.5,...overrides});
  const req=(body,headers={})=>new Request(site+'/.netlify/functions/live-search',{method:'POST',headers:{cookie:`${COOKIE}=${session.value}`,origin:site,'x-csrf-token':session.payload.csrf,...headers},body:JSON.stringify(body)});
  return {handler,req};
 }
@@ -39,7 +39,7 @@ test('source replies stream as they arrive and one outage does not discard the o
  while(!body.includes('"source":"Soar"'))body+=decoder.decode((await reader.read()).value);
  assert.match(body,/"totalUsd":100/);assert.match(body,/"carryOnBags":1/);assert.doesNotMatch(body,/"source":"OctoTrip"/);
  release();while(true){const item=await reader.read();if(item.done)break;body+=decoder.decode(item.value);}
- const events=body.trim().split('\n').map(JSON.parse);assert.equal(events.filter(x=>x.type==='source').length,3);assert.equal(events.find(x=>x.source==='OctoTrip').status,'unavailable');assert.equal(events.at(-1).type,'done');
+ const events=body.trim().split('\n').map(JSON.parse);assert.equal(events.filter(x=>x.type==='source').length,4);assert.equal(events.find(x=>x.source==='OctoTrip').status,'unavailable');assert.equal(events.at(-1).type,'done');
 });
 test('live result enforces itinerary, return date and confirmed whole-group budget',async()=>{
  const wrong=validOffer(1);wrong.slices[1].departure='2027-01-19T15:00:00';const unknown=validOffer(2);unknown.passenger_count=1;
@@ -65,4 +65,15 @@ test('both live sources carry the shared FX rate without classifying an unknown 
  const events=(await (await handler(req({criteria,index:0}))).text()).trim().split('\n').map(JSON.parse);
  for(const source of ['Soar','OctoTrip'])assert.equal(events.find(e=>e.source===source).rate,3.5);
  assert.equal(events.find(e=>e.source==='OctoTrip').offers[0].priceBasis,'unspecified');
+});
+test('smart dates check all allowed shifts while preserving duration, passengers and requested reference',()=>{
+ const p=livePlan({...criteria,flexDays:3,needsCarryOn:true},'2026-10-25');assert.equal(p.tasks.length,7);assert.equal(p.reference.date,criteria.start);assert.equal(p.reference.returnDate,criteria.returnDate);assert.equal(p.tasks[0].query.date,criteria.start);
+ for(const t of p.tasks){assert.equal((Date.parse(t.query.returnDate)-Date.parse(t.query.date))/86400000,3);assert.equal(t.query.needsCarryOn,true);assert.equal(t.query.passengers,2);}
+ assert.equal(livePlan({...criteria,start:'2026-10-26',returnDate:'2026-10-29',flexDays:3},'2026-10-25').tasks.length,5);
+ assert.throws(()=>livePlan({...criteria,flexDays:2},'2026-10-25'),/גמישות/);assert.throws(()=>livePlan({...criteria,destinations:'מינכן,וינה,ברלין',flexDays:3},'2026-10-25'),/21 בדיקות/);
+});
+test('refresh validates the same private search plan and calls only the selected booking source',async()=>{
+ let kiwiCalls=0,otherCalls=0;const {handler,req}=setup({kiwi:async()=>{kiwiCalls++;return {source:'Kiwi',status:'ok',offers:[{totalUsd:100}]};},soar:async()=>{otherCalls++;},octo:async()=>{otherCalls++;},skiplagged:async()=>{otherCalls++;}});
+ const response=await handler(req({criteria,index:0,refreshSource:'Kiwi'}));assert.equal(response.status,200);assert.equal((await response.json()).source,'Kiwi');assert.equal(kiwiCalls,1);assert.equal(otherCalls,0);
+ assert.equal((await handler(req({criteria,index:0,refreshSource:'evil'}))).status,400);assert.equal((await handler(req({criteria,index:99,refreshSource:'Kiwi'}))).status,400);
 });

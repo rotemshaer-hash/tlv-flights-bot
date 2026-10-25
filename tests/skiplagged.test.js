@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {skiplaggedArguments,normalizeSkiplagged} from '../lib/skiplagged.js';
+const q={destination:'BER',date:'2026-11-05',returnDate:'2026-11-08',passengers:2,passengersDetail:[{type:'adult'},{type:'adult'}],cabin:'economy',maxStops:0};
+const url='https://skiplagged.com/flights/TLV/BER/2026-11-05/2026-11-08?adults=2';
+const leg=(from,to,date)=>({airlines:'Example',departure:{airport:from,dateTime:date+'T10:00:00+02:00'},arrival:{airport:to,dateTime:date+'T14:00:00+01:00'},layovers:0,attributes:['standard','nonstop']});
+const payload=()=>({structuredContent:{searchUrl:url,flights:[{...leg('TLV','BER',q.date),price:{amount:858,currency:'USD'},deepLink:url+'#trip=EX1,EX2',returnFlight:leg('BER','TLV',q.returnDate)}]}});
+test('independent source explicitly excludes hidden-city and separate-ticket itineraries',()=>{const a=skiplaggedArguments(q);assert.equal(a.includeHiddenCity,false);assert.equal(a.includeVirtualInterlining,false);assert.equal(a.sort,'price');assert.equal(a.adults,2);});
+test('independent source preserves requested group quote and selected itinerary link',()=>{const r=normalizeSkiplagged(payload(),q);assert.equal(r.offers.length,1);assert.equal(r.offers[0].totalUsd,858);assert.equal(r.offers[0].checkoutUrl,url+'#trip=EX1,EX2');assert.equal(r.offers[0].source,'Skiplagged');assert.deepEqual(r.offers[0].flightNumbers,['EX1','EX2']);});
+test('unsupported baggage, cabin and family requests never masquerade as comparable fares',()=>{for(const change of [{needsCarryOn:true},{needsBag:true},{cabin:'business'},{passengersDetail:[{type:'adult'},{type:'child',age:8}]}])assert.equal(skiplaggedArguments({...q,...change}),null);});
+test('wrong route, passengers, dates, stops, unsafe links and hidden-city results are rejected',()=>{
+ const p=payload();p.structuredContent.searchUrl=url.replace('adults=2','adults=1');assert.throws(()=>normalizeSkiplagged(p,q));
+ for(const change of [o=>o.returnFlight.departure.dateTime='2026-11-09T10:00:00',o=>o.returnFlight.layovers=1,o=>o.deepLink='https://evil.test',o=>o.deepLink=url.replace('adults=2','adults=1')+'#trip=EX1',o=>o.price.currency='EUR',o=>o.attributes=['hidden_city'],o=>o.returnFlight.attributes=['virtual_interlining'],o=>o.departure.airport='MUC']){const p=payload();change(p.structuredContent.flights[0]);assert.equal(normalizeSkiplagged(p,q).offers.length,0);}
+});

@@ -18,3 +18,7 @@ test('Kiwi filters mismatched route, return date, cabin, stops, times, bags and 
  assert.equal(normalizeKiwi(payload(),{...q,departureAfter:'12:00'}).offers.length,0);assert.equal(normalizeKiwi(payload(),{...q,needsBag:true}).offers.length,0);
  for(const link of ['https://rift.co/u/a','https://kiwi.com/blog/a','https://user@kiwi.com/u/a'])assert.equal(kiwiBookingUrl(link),null);
 });
+test('carry-on requirements are requested per seated traveler and checked in returned group totals',()=>{
+ assert.deepEqual(kiwiArguments({...q,needsCarryOn:true}).adults_hand_bags,[1,1]);assert.equal(normalizeKiwi(payload(),{...q,needsCarryOn:true}).offers.length,0);
+ const p=payload();p.structuredContent.itineraries[0].baggage.cabinBag=2;assert.equal(normalizeKiwi(p,{...q,needsCarryOn:true}).offers.length,1);
+});
