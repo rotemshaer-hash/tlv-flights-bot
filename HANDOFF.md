@@ -1,3 +1,17 @@
+# נקודת המשך — ניסוי Skyscanner דרך Omkar Cloud עבר — 26.10.2026
+
+- החיבור הרשמי Skyscanner הותקן ב־ChatGPT והחזיר בחיפוש חי 10 מסלולים. זה אינו מפתח לאתר ואינו משולב בייצור; בכלי הזמין אין שדות לנוסעים/כבודה/ישיר.
+- Bright Data: הבונה האוטומטי נכשל פעמיים; קיימת טיוטה c_mvo3v4gvtlbxcjkg5, draft mvo44r45mxhsl90yi. UI/API מהסביבה החזירו Site Unavailable לפני התחברות. אין עוד צורך במפתח Bright או איפוס הרשאות. המשתמש אינו רוצה לפנות לתמיכה או לערוך קוד בטלפון. אין לטעון שהסקייסקנר מחובר לייצור.
+- מסלול חדש שנבדק בפועל: Omkar Cloud Skyscanner Scraper, ספק צד שלישי ולא API רשמי של סקייסקנר. GET https://skyscanner-scraper.omkar.cloud/flights/search-roundtrip, header API-Key. דף הניסיון: https://www.omkar.cloud/tools/skyscanner-scraper/search-round-trip-flights . API קבוע מתועד; אין צורך בסורק מותאם ב־Bright.
+- דף הניסיון דרש CAPTCHA. הועבר למשתמש באמצעות requestUserTakeover('captcha'), המשתמש הודיע בוצע, ואז לחצנו Get Live Data. התקבלה HTTP 200, status complete, 18 תוצאות בסך הכל; הוחזרו 3 הראשונות לפי cheapest. זמן הריצה המוצג 16137ms. לא נעקפה הגנת גישה ולא נוצר חשבון.
+- בדיקת echo: TLV–MXP, depart_date 2026-10-28, return_date 2026-11-01, adults 2, children/infants 0, economy, USD, market IL, stops 0. הזולה: יציאה 10:50–14:15, חזור 05:00–09:55, Wizz Air Malta, 14 אפשרויות מוכרים. Bravofly $533.98; Gotogate $539.99; Getaways.co.il $545.98; Wizz Air $573.53 (is_airline true); Kiwi.com $574; Trip.com $597. קישורי המוכר משתמשים ב־HTTPS skyscanner.net transport_deeplink וכוללים passengers=2 ו־ticket_price תואם לסכום. פלט תמציתי ללא קישורי session נמצא ב־docs/pilots/2026-10-26-omkar-skyscanner.json.
+- אין כבודה/טרולי בפלט ולכן אסור לסמן כטרולי כלול או לדירוג כשנדרש טרולי. מחיר בקופה סופית לא נבדק. API מחזיר קוד שיווק I* ומספרים I*6406/I*6405 עבור Wizz Air Malta, לעומת W4 אצל מקורות קודמים; לא למזג לפי שינוי שרירותי בלי מיפוי מאומת.
+- לפי תיעוד הספק ב־https://github.com/omkarcloud/skyscanner-scraper, Basic: 1,000 calls/month, no credit card. טרם אומתו חשבון, מפתח ומכסה בפועל; אין להציג זאת כ־1000 חיפושי טיסות מלאים או להפעיל רקע רחב/סריקה שנתית לפני הגבלת מכסה.
+- המשך נחוץ: חשבון Omkar אישי במסלול חינמי ומפתח API ממנו; זה מפתח אחר מ־Bright ומ־SerpApi. כניסה/יצירת חשבון רק בזרימת browserAuth, עצירה לפני קבלת חוזה/תנאים אם נדרשת. לאחר קבלת מפתח, לשמור כ־OMKAR_API_KEY סוד Functions/production, לבדוק API ישיר, לבנות מתאם צד שרת עם quota/cache SQL, echo/שתי רגליים/נוסעים/מחיר כולל/קישור/כבודה, בדיקות ו־QA, ורק אז לחבר לייצור. עד אז גרסת האתר 4.8 ללא שינוי.
+- Google/SerpApi כבר מחזיר אפשרויות מוכרים וחברות תעופה ישירות; זה מקור Google ולא בדיקה עצמאית באתר חברת התעופה. אין לטעון לכיסוי כל השוק.
+
+---
+
 # נקודת המשך — ניסוי Bright Data לסקייסקנר — 25.10.2026
 
 - המשתמש פתח חשבון Bright Data, הציג 5,000 קרדיטים חינמיים והעביר מפתח במפורש כדי שנחבר בעצמנו. המפתח נשמר דרך חיבור Netlify כ־BRIGHTDATA_API_KEY, סוד, Functions, production. אין לרשום את ערכו בקוד או בתיעוד ואין לבקש אותו שוב.

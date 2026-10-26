@@ -1,0 +1,883 @@
+{
+  "observedAt": "2026-10-26T07:06:05.735Z",
+  "provider": "Omkar Cloud Skyscanner Scraper",
+  "endpoint": "https://skyscanner-scraper.omkar.cloud/flights/search-roundtrip",
+  "search": {
+    "origin": {
+      "entity_id": "95673635",
+      "name": "Ben Gurion Intl",
+      "code": "TLV"
+    },
+    "destination": {
+      "entity_id": "95565070",
+      "name": "Milan Malpensa",
+      "code": "MXP"
+    },
+    "depart_date": "2026-10-28",
+    "return_date": "2026-11-01",
+    "trip_type": "roundtrip",
+    "adults": 2,
+    "children": 0,
+    "infants": 0,
+    "cabin_class": "economy",
+    "currency": "USD"
+  },
+  "status": "complete",
+  "totalResults": 18,
+  "results": [
+    {
+      "price": {
+        "amount": 533.98,
+        "currency": "USD",
+        "formatted": "$534"
+      },
+      "stopCount": 0,
+      "legs": [
+        {
+          "origin": "TLV",
+          "destination": "MXP",
+          "departure": "2026-10-28T10:50:00",
+          "arrival": "2026-10-28T14:15:00",
+          "segments": [
+            {
+              "flightNumber": "I*6406",
+              "carrier": {
+                "code": "I*",
+                "name": "Wizz Air Malta"
+              }
+            }
+          ]
+        },
+        {
+          "origin": "MXP",
+          "destination": "TLV",
+          "departure": "2026-11-01T05:00:00",
+          "arrival": "2026-11-01T09:55:00",
+          "segments": [
+            {
+              "flightNumber": "I*6405",
+              "carrier": {
+                "code": "I*",
+                "name": "Wizz Air Malta"
+              }
+            }
+          ]
+        }
+      ],
+      "sellers": [
+        {
+          "price": {
+            "amount": 533.98,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Bravofly",
+              "isAirline": false,
+              "price": {
+                "amount": 533.98,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "533.98"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 539.99,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Gotogate",
+              "isAirline": false,
+              "price": {
+                "amount": 539.99,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "539.99"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 545.98,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Getaways.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 545.98,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "545.98"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 546,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "bookaflight.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 546,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "546.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 548,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Alice.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 548,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "548.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 554.99,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Mytrip",
+              "isAirline": false,
+              "price": {
+                "amount": 554.99,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "554.99"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 569.94,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "eDreams",
+              "isAirline": false,
+              "price": {
+                "amount": 569.94,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "569.94"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 573.53,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Wizz Air",
+              "isAirline": true,
+              "price": {
+                "amount": 573.53,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "573.53"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 574,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Kiwi.com",
+              "isAirline": false,
+              "price": {
+                "amount": 574,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "574.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 576.16,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Mytickets",
+              "isAirline": false,
+              "price": {
+                "amount": 576.16,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "576.16"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 578.14,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "lastminute.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 578.14,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "578.14"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 597,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Trip.com",
+              "isAirline": false,
+              "price": {
+                "amount": 597,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "597.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 650.87,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "lowcostil",
+              "isAirline": false,
+              "price": {
+                "amount": 650.87,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "650.87"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 664.31,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Ophir Tours",
+              "isAirline": false,
+              "price": {
+                "amount": 664.31,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "664.31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "price": {
+        "amount": 717.99,
+        "currency": "USD",
+        "formatted": "$718"
+      },
+      "stopCount": 0,
+      "legs": [
+        {
+          "origin": "TLV",
+          "destination": "MXP",
+          "departure": "2026-10-28T18:55:00",
+          "arrival": "2026-10-28T22:20:00",
+          "segments": [
+            {
+              "flightNumber": "I*6404",
+              "carrier": {
+                "code": "I*",
+                "name": "Wizz Air Malta"
+              }
+            }
+          ]
+        },
+        {
+          "origin": "MXP",
+          "destination": "TLV",
+          "departure": "2026-11-01T05:00:00",
+          "arrival": "2026-11-01T09:55:00",
+          "segments": [
+            {
+              "flightNumber": "I*6405",
+              "carrier": {
+                "code": "I*",
+                "name": "Wizz Air Malta"
+              }
+            }
+          ]
+        }
+      ],
+      "sellers": [
+        {
+          "price": {
+            "amount": 717.99,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Gotogate",
+              "isAirline": false,
+              "price": {
+                "amount": 717.99,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "717.99"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 759.98,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Bravofly",
+              "isAirline": false,
+              "price": {
+                "amount": 759.98,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "759.98"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 775.18,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Wizz Air",
+              "isAirline": true,
+              "price": {
+                "amount": 775.18,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "775.18"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 785.94,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "eDreams",
+              "isAirline": false,
+              "price": {
+                "amount": 785.94,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "785.94"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 805.92,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Getaways.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 805.92,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "805.92"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 823.8,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Trip.com",
+              "isAirline": false,
+              "price": {
+                "amount": 823.8,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "823.80"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 824.62,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "lastminute.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 824.62,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "824.62"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 838,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Mytickets",
+              "isAirline": false,
+              "price": {
+                "amount": 838,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "838.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 840,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Kiwi.com",
+              "isAirline": false,
+              "price": {
+                "amount": 840,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "840.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 854,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "bookaflight.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 854,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "854.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 856,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Alice.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 856,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "856.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 857.99,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Mytrip",
+              "isAirline": false,
+              "price": {
+                "amount": 857.99,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "857.99"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "price": {
+        "amount": 746.99,
+        "currency": "USD",
+        "formatted": "$747"
+      },
+      "stopCount": 0,
+      "legs": [
+        {
+          "origin": "TLV",
+          "destination": "MXP",
+          "departure": "2026-10-28T10:50:00",
+          "arrival": "2026-10-28T14:15:00",
+          "segments": [
+            {
+              "flightNumber": "I*6406",
+              "carrier": {
+                "code": "I*",
+                "name": "Wizz Air Malta"
+              }
+            }
+          ]
+        },
+        {
+          "origin": "MXP",
+          "destination": "TLV",
+          "departure": "2026-11-01T13:05:00",
+          "arrival": "2026-11-01T18:00:00",
+          "segments": [
+            {
+              "flightNumber": "I*6403",
+              "carrier": {
+                "code": "I*",
+                "name": "Wizz Air Malta"
+              }
+            }
+          ]
+        }
+      ],
+      "sellers": [
+        {
+          "price": {
+            "amount": 746.99,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Gotogate",
+              "isAirline": false,
+              "price": {
+                "amount": 746.99,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "746.99"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 780,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "bookaflight.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 780,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "780.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 782,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Alice.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 782,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "782.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 783.99,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Mytrip",
+              "isAirline": false,
+              "price": {
+                "amount": 783.99,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "783.99"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 784,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Getaways.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 784,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "784.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 791.94,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "eDreams",
+              "isAirline": false,
+              "price": {
+                "amount": 791.94,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "791.94"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 791.98,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Bravofly",
+              "isAirline": false,
+              "price": {
+                "amount": 791.98,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "791.98"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 806,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Kiwi.com",
+              "isAirline": false,
+              "price": {
+                "amount": 806,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "806.00"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 806.54,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Wizz Air",
+              "isAirline": true,
+              "price": {
+                "amount": 806.54,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "806.54"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 808.4,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "lastminute.co.il",
+              "isAirline": false,
+              "price": {
+                "amount": 808.4,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "808.40"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 810.41,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Mytickets",
+              "isAirline": false,
+              "price": {
+                "amount": 810.41,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "810.41"
+            }
+          ]
+        },
+        {
+          "price": {
+            "amount": 840,
+            "currency": "USD"
+          },
+          "agents": [
+            {
+              "name": "Trip.com",
+              "isAirline": false,
+              "price": {
+                "amount": 840,
+                "currency": "USD"
+              },
+              "bookingHost": "www.skyscanner.net",
+              "passengers": "2",
+              "ticketPrice": "840.00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Baggage not returned; trolley not verified.",
+    "Supplier uses I* carrier/flight codes for Wizz Air Malta; do not silently merge with W4 until mapping is verified.",
+    "No checkout final price verified.",
+    "API key/account not yet created; no production source enabled."
+  ]
+}
