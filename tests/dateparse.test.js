@@ -24,6 +24,11 @@ test("parseDate resolves a Hebrew weekday name to the next occurrence", () => {
   assert.equal(parseDate("יום שישי", { now: "2026-08-03" }), "2026-08-07");
 });
 
+test("parseDate accepts a weekday name with a trailing 'הקרוב'/'הבא'", () => {
+  assert.equal(parseDate("רביעי הקרוב", { now: "2026-08-03" }), "2026-08-05");
+  assert.equal(parseDate("חמישי הבא", { now: "2026-08-03" }), "2026-08-06");
+});
+
 test("parseDate returns null for unrecognized free text", () => {
   assert.equal(parseDate("מתישהו בקיץ"), null);
 });
