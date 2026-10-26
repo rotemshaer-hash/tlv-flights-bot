@@ -9,7 +9,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@duffel/api": "^4.31.0",
     "@netlify/blobs": "^11.1.6"
   }
 }
