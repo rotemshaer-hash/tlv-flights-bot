@@ -56,3 +56,32 @@ test("normalizeOffer falls back to IATA code when the airline has no name", () =
   const n = normalizeOffer(offer, "single_ticket");
   assert.equal(n.airline, "W6");
 });
+
+test("normalizeOffer reports hasCarryOn separately from hasCheckedBag", () => {
+  const offer = makeOffer({
+    slices: [
+      { segments: [{ passengers: [{ baggages: [{ type: "carry_on", quantity: 1 }] }] }] },
+    ],
+  });
+  const n = normalizeOffer(offer, "single_ticket");
+  assert.equal(n.hasCarryOn, true);
+  assert.equal(n.hasCheckedBag, false);
+});
+
+test("normalizeOffer falls back to the first segment's marketing carrier when owner is missing", () => {
+  const offer = makeOffer({
+    owner: undefined,
+    slices: [
+      {
+        segments: [
+          {
+            marketing_carrier: { name: "Wizz Air", iata_code: "W6" },
+            passengers: [{ baggages: [] }],
+          },
+        ],
+      },
+    ],
+  });
+  const n = normalizeOffer(offer, "single_ticket");
+  assert.equal(n.airline, "Wizz Air");
+});
