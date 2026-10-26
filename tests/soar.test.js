@@ -2,58 +2,102 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizeSoarOffer } from "../lib/soar.js";
 
-test("normalizeSoarOffer reads price, airline, and stops", () => {
-  const n = normalizeSoarOffer({
-    airline: "El Al",
-    total_amount: 574,
-    currency: "USD",
-    stops: 0,
-  });
-  assert.equal(n.airline, "El Al");
-  assert.equal(n.totalAmount, 574);
+// Shape confirmed against a real Soar response, 26.10.2026 (TLV-MXP).
+function makeOffer(overrides = {}) {
+  return {
+    id: "off_034mksRJqtm1byUcmAqiO0",
+    total_amount: "590.23",
+    total_currency: "USD",
+    bookable: true,
+    slices: [
+      {
+        origin: "TLV",
+        destination: "MXP",
+        departure: "2026-10-28T10:50:00",
+        arrival: "2026-10-28T14:15:00",
+        stops: 0,
+        segments: [
+          {
+            origin: "TLV",
+            destination: "MXP",
+            departure: "2026-10-28T10:50:00",
+            arrival: "2026-10-28T14:15:00",
+            duration: "PT4H25M",
+            carrier_iata: "W4",
+            flight_number: "6406",
+            cabin_class: "Basic",
+            baggage_carry_on: 0,
+            baggage_checked: 0,
+          },
+        ],
+        duration: "PT4H25M",
+        cabin_class: "Basic",
+        fare_brand: "Basic",
+      },
+      {
+        origin: "MXP",
+        destination: "TLV",
+        departure: "2026-11-01T05:00:00",
+        arrival: "2026-11-01T09:55:00",
+        stops: 0,
+        segments: [
+          {
+            origin: "MXP",
+            destination: "TLV",
+            departure: "2026-11-01T05:00:00",
+            arrival: "2026-11-01T09:55:00",
+            duration: "PT3H55M",
+            carrier_iata: "W4",
+            flight_number: "6405",
+            cabin_class: "Basic",
+            baggage_carry_on: 0,
+            baggage_checked: 0,
+          },
+        ],
+        duration: "PT3H55M",
+      },
+    ],
+    ...overrides,
+  };
+}
+
+test("normalizeSoarOffer reads price and currency", () => {
+  const n = normalizeSoarOffer(makeOffer());
+  assert.equal(n.totalAmount, 590.23);
   assert.equal(n.currency, "USD");
-  assert.equal(n.stops, 0);
   assert.equal(n.source, "soar");
 });
 
-test("normalizeSoarOffer falls back across price field name variants", () => {
-  assert.equal(normalizeSoarOffer({ price: 100 }).totalAmount, 100);
-  assert.equal(normalizeSoarOffer({ amount: 200 }).totalAmount, 200);
-  assert.equal(normalizeSoarOffer({ total_price: 300 }).totalAmount, 300);
+test("normalizeSoarOffer maps a known carrier_iata code to a name", () => {
+  const n = normalizeSoarOffer(makeOffer());
+  assert.equal(n.airline, "Wizz Air Malta");
 });
 
-test("normalizeSoarOffer defaults currency to USD and airline to unknown", () => {
-  const n = normalizeSoarOffer({ total_amount: 100 });
-  assert.equal(n.currency, "USD");
-  assert.equal(n.airline, "לא ידוע");
+test("normalizeSoarOffer falls back to the raw IATA code for an unmapped carrier", () => {
+  const offer = makeOffer();
+  offer.slices[0].segments[0].carrier_iata = "ZZ";
+  const n = normalizeSoarOffer(offer);
+  assert.equal(n.airline, "ZZ");
 });
 
-test("normalizeSoarOffer reads baggage from an array shape", () => {
-  const n = normalizeSoarOffer({
-    total_amount: 100,
-    baggage: [
-      { type: "checked", quantity: 1 },
-      { type: "carry_on", quantity: 0 },
-    ],
-  });
+test("normalizeSoarOffer reads stops directly from each slice", () => {
+  const offer = makeOffer();
+  offer.slices[0].stops = 1;
+  const n = normalizeSoarOffer(offer);
+  assert.equal(n.stops, 1);
+});
+
+test("normalizeSoarOffer reads checked/carry-on baggage counts per segment", () => {
+  const offer = makeOffer();
+  offer.slices[0].segments[0].baggage_checked = 1;
+  offer.slices[0].segments[0].baggage_carry_on = 1;
+  const n = normalizeSoarOffer(offer);
   assert.equal(n.hasCheckedBag, true);
-  assert.equal(n.hasCarryOn, false);
+  assert.equal(n.hasCarryOn, true);
 });
 
-test("normalizeSoarOffer reads baggage from a keyed-object shape", () => {
-  const n = normalizeSoarOffer({ total_amount: 100, baggage: { checked: 2, carry_on: 0 } });
-  assert.equal(n.hasCheckedBag, true);
-  assert.equal(n.hasCarryOn, false);
-});
-
-test("normalizeSoarOffer extracts leg times from a legs array", () => {
-  const n = normalizeSoarOffer({
-    total_amount: 100,
-    legs: [
-      { departure_time: "10:50", arrival_time: "14:15" },
-      { departure_time: "05:00", arrival_time: "09:55" },
-    ],
-  });
+test("normalizeSoarOffer extracts outbound/return clock times from each slice", () => {
+  const n = normalizeSoarOffer(makeOffer());
   assert.deepEqual(n.times, [
     { depart: "10:50", arrive: "14:15" },
     { depart: "05:00", arrive: "09:55" },
