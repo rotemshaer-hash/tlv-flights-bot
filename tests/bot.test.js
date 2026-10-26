@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { timeSignature, pickDiverseOffers } from "../lib/bot.js";
+import { timeSignature, pickDiverseOffers, feeAdjustedUsd } from "../lib/bot.js";
 
-function offer(ils, depart, arrive) {
-  return { ils, times: [{ depart, arrive }] };
+function offer(price, depart, arrive) {
+  return { price, times: [{ depart, arrive }] };
 }
 
 test("timeSignature is stable for the same departure/arrival pair", () => {
@@ -16,7 +16,7 @@ test("pickDiverseOffers collapses offers that share a time to the cheapest one",
   const offers = [offer(1549, "20:54", "00:00"), offer(1505, "20:54", "00:00"), offer(1551, "20:54", "00:00")];
   const picked = pickDiverseOffers(offers, 3);
   assert.equal(picked.length, 1);
-  assert.equal(picked[0].ils, 1505);
+  assert.equal(picked[0].price, 1505);
 });
 
 test("pickDiverseOffers returns up to `count` genuinely different-time offers, cheapest first", () => {
@@ -28,7 +28,7 @@ test("pickDiverseOffers returns up to `count` genuinely different-time offers, c
   ];
   const picked = pickDiverseOffers(offers, 3);
   assert.deepEqual(
-    picked.map((o) => o.ils),
+    picked.map((o) => o.price),
     [900, 1200, 1500]
   );
 });
@@ -42,4 +42,13 @@ test("pickDiverseOffers caps at `count` even with more unique times available", 
   ];
   const picked = pickDiverseOffers(offers, 3);
   assert.equal(picked.length, 3);
+});
+
+test("feeAdjustedUsd adds the ~3% card fee for a USD offer", () => {
+  const result = feeAdjustedUsd({ totalAmount: 100, currency: "USD" });
+  assert.ok(Math.abs(result - 103) < 0.001);
+});
+
+test("feeAdjustedUsd returns null for a non-USD offer rather than mixing currencies", () => {
+  assert.equal(feeAdjustedUsd({ totalAmount: 100, currency: "EUR" }), null);
 });
