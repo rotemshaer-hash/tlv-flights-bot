@@ -52,3 +52,10 @@ test("feeAdjustedUsd adds the ~3% card fee for a USD offer", () => {
 test("feeAdjustedUsd returns null for a non-USD offer rather than mixing currencies", () => {
   assert.equal(feeAdjustedUsd({ totalAmount: 100, currency: "EUR" }), null);
 });
+
+test("feeAdjustedUsd rejects a zero, missing, or negative amount instead of showing a fake $0 fare", () => {
+  assert.equal(feeAdjustedUsd({ totalAmount: 0, currency: "USD" }), null);
+  assert.equal(feeAdjustedUsd({ totalAmount: null, currency: "USD" }), null);
+  assert.equal(feeAdjustedUsd({ currency: "USD" }), null);
+  assert.equal(feeAdjustedUsd({ totalAmount: -50, currency: "USD" }), null);
+});
