@@ -12,6 +12,8 @@ function makeOffer(overrides = {}) {
       {
         segments: [
           {
+            departing_at: "2026-08-03T10:50:00",
+            arriving_at: "2026-08-03T14:15:00",
             passengers: [
               { baggages: [{ type: "checked", quantity: 1 }, { type: "carry_on", quantity: 1 }] },
             ],
@@ -66,6 +68,43 @@ test("normalizeOffer reports hasCarryOn separately from hasCheckedBag", () => {
   const n = normalizeOffer(offer, "single_ticket");
   assert.equal(n.hasCarryOn, true);
   assert.equal(n.hasCheckedBag, false);
+});
+
+test("normalizeOffer extracts local departure/arrival clock times per slice", () => {
+  const offer = makeOffer({
+    slices: [
+      {
+        segments: [
+          { departing_at: "2026-08-03T10:50:00", arriving_at: "2026-08-03T14:15:00", passengers: [] },
+        ],
+      },
+      {
+        segments: [
+          { departing_at: "2026-08-10T05:00:00", arriving_at: "2026-08-10T09:55:00", passengers: [] },
+        ],
+      },
+    ],
+  });
+  const n = normalizeOffer(offer, "single_ticket");
+  assert.deepEqual(n.times, [
+    { depart: "10:50", arrive: "14:15" },
+    { depart: "05:00", arrive: "09:55" },
+  ]);
+});
+
+test("normalizeOffer uses the first segment's departure and last segment's arrival for a connecting slice", () => {
+  const offer = makeOffer({
+    slices: [
+      {
+        segments: [
+          { departing_at: "2026-08-03T10:50:00", arriving_at: "2026-08-03T12:00:00", passengers: [] },
+          { departing_at: "2026-08-03T13:00:00", arriving_at: "2026-08-03T14:15:00", passengers: [] },
+        ],
+      },
+    ],
+  });
+  const n = normalizeOffer(offer, "single_ticket");
+  assert.deepEqual(n.times, [{ depart: "10:50", arrive: "14:15" }]);
 });
 
 test("normalizeOffer falls back to the first segment's marketing carrier when owner is missing", () => {
