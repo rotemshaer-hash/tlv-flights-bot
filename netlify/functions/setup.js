@@ -3,6 +3,12 @@
 // Netlify's environment variables. It registers the webhook with Telegram -
 // no terminal needed.
 export default async (req) => {
+  // Setup changes Telegram routing. Never allow anonymous browser GET requests.
+  if (req.method !== "POST") return html("Method not allowed", 405);
+  const adminKey = process.env.SETUP_ADMIN_KEY;
+  if (!adminKey || req.headers.get("x-setup-admin-key") !== adminKey) {
+    return html("Forbidden", 403);
+  }
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const secret = process.env.WEBHOOK_SECRET;
   const siteUrl = process.env.URL || new URL(req.url).origin;
