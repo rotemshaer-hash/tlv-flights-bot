@@ -1,15 +1,11 @@
 {
-  "name": "tlv-flights-bot",
+  "name": "football-highlights-bot",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "בוט טלגרם להשוואת מחירי טיסות זולות מנתב\"ג",
+  "description": "בוט טלגרם לתקצירי משחקי כדורגל מהערוצים הרשמיים של הליגות",
   "scripts": {
     "test": "node --test"
   },
-  "license": "MIT",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@netlify/blobs": "^11.1.6"
-  }
+  "license": "MIT"
 }
