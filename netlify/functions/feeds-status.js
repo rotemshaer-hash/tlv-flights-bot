@@ -2,12 +2,12 @@
 // how many uploads it returned, how many passed the highlight filter, and
 // a few raw titles so the filter can be checked against real wording.
 // Exposes nothing private - only public video titles.
-import { LEAGUES } from "../../lib/leagues.js";
+import { YOUTUBE_LEAGUES } from "../../lib/leagues.js";
 import { feedUrl, parseFeed, isHighlight } from "../../lib/youtube.js";
 
 export default async () => {
   const report = {};
-  for (const league of LEAGUES) {
+  for (const league of YOUTUBE_LEAGUES) {
     try {
       const res = await fetch(feedUrl(league.channelId));
       if (!res.ok) {

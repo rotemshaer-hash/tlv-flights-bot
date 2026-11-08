@@ -22,14 +22,17 @@ dependencies. Nothing to install.
 Send messages to the real handler and see the bot's replies:
 
 ```bash
-node .claude/skills/run-football-highlights-bot/driver.mjs chat "/start" "איטליה" "גרמניה" "ספרד" "אנגליה"
+node .claude/skills/run-football-highlights-bot/driver.mjs chat "/start" "איטליה" "גרמניה" "ספרד" "אנגליה" "ישראל" "צרפת"
 ```
 
-Expected output: the `/start` welcome with `[keyboard: ספרד | איטליה | גרמניה / כל הליגות]`.
-Then one `⚽ <League> (<country>)` header per league, followed by one message
-per highlight (`title / 📅 dd/mm / https://youtu.be/<id>  [link preview ON]`).
-`אנגליה` gets the "pick from the buttons" fallback. Exit code is 0 when every
-message got HTTP 200 and at least one reply.
+Expected output: the `/start` welcome with
+`[keyboard: ספרד | איטליה | גרמניה / אנגליה | ישראל / כל הליגות]`. For the
+YouTube leagues (ספרד/איטליה/גרמניה), a `⚽ <League> (<country>)` header,
+then one message per highlight (`title / 📅 dd/mm / https://youtu.be/<id>  [link preview ON]`).
+For the link leagues (אנגליה/ישראל), a single message linking to the
+rights holder's video page on sport1.maariv.co.il. `צרפת` gets the "pick
+from the buttons" fallback. Exit code is 0 when every message got HTTP 200
+and at least one reply.
 
 By default YouTube feeds come from `.claude/skills/run-football-highlights-bot/fixtures/*.xml`.
 Those are real titles captured 08.11.2026 with fake `fx…` video ids. The
