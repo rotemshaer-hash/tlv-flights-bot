@@ -6,7 +6,7 @@ export default async (req) => {
   }
 
   const secret = req.headers.get("x-telegram-bot-api-secret-token");
-  if (process.env.WEBHOOK_SECRET && secret !== process.env.WEBHOOK_SECRET) {
+  if (!process.env.WEBHOOK_SECRET || !process.env.TELEGRAM_BOT_TOKEN || secret !== process.env.WEBHOOK_SECRET) {
     return new Response("forbidden", { status: 403 });
   }
 
