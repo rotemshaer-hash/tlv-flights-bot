@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl } from "../lib/youtube.js";
+import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey } from "../lib/youtube.js";
 
 // Trimmed to the shape of a real YouTube channel Atom feed.
 const FEED = `<?xml version="1.0" encoding="UTF-8"?>
@@ -73,6 +73,37 @@ test("fetchHighlights filters to highlights and respects the limit", async () =>
   assert.deepEqual(
     result.highlights.map((h) => h.videoId),
     ["abc123"]
+  );
+});
+
+// Real titles from the live feeds, 08.11.2026.
+test("matchKey extracts the same key regardless of title language or score", () => {
+  assert.equal(
+    matchKey("Il Grifone Cade in Casa | GENOA-MILAN | HIGHLIGHTS | SERIE A ENILIVE 2026/27"),
+    matchKey("Pulisic On Target Again | GENOA-MILAN | HIGHLIGHTS | Serie A 2026/27")
+  );
+  assert.equal(matchKey("REAL SOCIEDAD 1 - 0 RAYO VALLECANO | RESUMEN LALIGA EA SPORTS"), "realsociedadrayovallecano");
+  assert.equal(
+    matchKey("Suzuki Became Man of the Match! | SC FREIBURG - UNION BERLIN | Highlights | Matchday 9 – Bundesliga"),
+    "scfreiburgunionberlin"
+  );
+});
+
+test("matchKey returns null when no team-vs-team segment exists", () => {
+  assert.equal(matchKey("Top 5 Goals of the Week"), null);
+});
+
+test("fetchHighlights drops the second upload of the same match", async () => {
+  const feed = `<feed>
+   <entry><yt:videoId>it1</yt:videoId><title>Il Grifone Cade in Casa | GENOA-MILAN | HIGHLIGHTS | SERIE A ENILIVE 2026/27</title><published>2026-11-08T10:00:00+00:00</published></entry>
+   <entry><yt:videoId>en1</yt:videoId><title>Pulisic On Target Again | GENOA-MILAN | HIGHLIGHTS | Serie A 2026/27</title><published>2026-11-08T09:59:00+00:00</published></entry>
+   <entry><yt:videoId>it2</yt:videoId><title>La Dea Torna a Vincere | MONZA-ATALANTA | HIGHLIGHTS | SERIE A ENILIVE 2026/27</title><published>2026-11-08T09:00:00+00:00</published></entry>
+  </feed>`;
+  const fakeFetch = async () => ({ ok: true, text: async () => feed });
+  const result = await fetchHighlights("UCtest", 5, fakeFetch);
+  assert.deepEqual(
+    result.highlights.map((h) => h.videoId),
+    ["it1", "it2"]
   );
 });
 
