@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">
+ <title>spain</title>
+ <entry>
+  <yt:videoId>fxES0000001</yt:videoId>
+  <title>🔴 ATLÉTICO DE MADRID vs FC BARCELONA - PREVIA DEL PARTIDO</title>
+  <published>2026-11-08T17:00:00+00:00</published>
+ </entry>
+ <entry>
+  <yt:videoId>fxES0000002</yt:videoId>
+  <title>REAL SOCIEDAD vs RAYO VALLECANO | RUEDA DE PRENSA</title>
+  <published>2026-11-08T15:00:00+00:00</published>
+ </entry>
+ <entry>
+  <yt:videoId>fxES0000003</yt:videoId>
+  <title>REAL SOCIEDAD 1 - 0 RAYO VALLECANO | RESUMEN LALIGA EA SPORTS</title>
+  <published>2026-11-08T14:00:00+00:00</published>
+ </entry>
+</feed>

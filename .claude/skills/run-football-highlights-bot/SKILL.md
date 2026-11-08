@@ -1,0 +1,119 @@
+---
+name: run-football-highlights-bot
+description: Run, drive, test, and deploy the football-highlights Telegram bot (Netlify Functions webhook that sends LaLiga / Serie A / Bundesliga highlight videos from the leagues' official YouTube feeds). Use when asked to start or run the bot, send it a message, see what it replies, check the live YouTube feeds, run its tests, or deploy it.
+---
+
+A Telegram bot with no long-running process: Telegram POSTs updates to the
+Netlify Function `netlify/functions/telegram-webhook.js`, which replies via
+the Telegram Bot API. Drive it with
+`.claude/skills/run-football-highlights-bot/driver.mjs`. The driver runs the
+real webhook handler in-process, captures what the bot would send back, and
+prints it as a chat transcript. It can also probe the deployed site.
+
+All paths are relative to the repo root.
+
+## Prerequisites
+
+Node 22 (`node --version` → v22.22.0 here). The app itself has no npm
+dependencies. Nothing to install.
+
+## Run (agent path)
+
+Send messages to the real handler and see the bot's replies:
+
+```bash
+node .claude/skills/run-football-highlights-bot/driver.mjs chat "/start" "איטליה" "גרמניה" "ספרד" "אנגליה"
+```
+
+Expected output: the `/start` welcome with `[keyboard: ספרד | איטליה | גרמניה / כל הליגות]`.
+Then one `⚽ <League> (<country>)` header per league, followed by one message
+per highlight (`title / 📅 dd/mm / https://youtu.be/<id>  [link preview ON]`).
+`אנגליה` gets the "pick from the buttons" fallback. Exit code is 0 when every
+message got HTTP 200 and at least one reply.
+
+By default YouTube feeds come from `.claude/skills/run-football-highlights-bot/fixtures/*.xml`.
+Those are real titles captured 08.11.2026 with fake `fx…` video ids. The
+fixtures deliberately include a Serie A Italian/English duplicate pair
+(GENOA-MILAN), pre-match/live/press-conference uploads that must be
+filtered out, and a Bundesliga full-match video without "Highlights".
+
+| command | what it does |
+|---|---|
+| `chat <msg...>` | real handler, fixture feeds, Telegram captured |
+| `chat <msg...> --live` | same, but fetches real YouTube feeds (fails in the sandbox, see Gotchas) |
+| `chat <msg> --bad-secret` | wrong webhook secret header; passes when the handler returns 403 and sends nothing |
+| `remote-status` | GETs the **deployed** `feeds-status` endpoint: real feed data as production sees it |
+| `remote-webhook <msg>` | POSTs one update to the **deployed** webhook; needs `WEBHOOK_SECRET` |
+
+Webhook secret check:
+
+```bash
+node .claude/skills/run-football-highlights-bot/driver.mjs chat "/start" --bad-secret
+```
+
+Live data, through the deployed site (the only way to see real feeds from
+the sandbox):
+
+```bash
+node .claude/skills/run-football-highlights-bot/driver.mjs remote-status
+```
+
+This prints `✓ <league>: N/15 uploads pass the highlight filter` plus the
+latest titles, with `[H]` marking the ones the filter keeps. After changing
+`isHighlight` or adding a league, run this to check the filter against the
+channels' actual wording.
+
+Deployed webhook accepts an update (secret = Netlify env var `WEBHOOK_SECRET`):
+
+```bash
+export WEBHOOK_SECRET=<value from Netlify site env vars>
+node .claude/skills/run-football-highlights-bot/driver.mjs remote-webhook "איטליה"
+# -> deployed webhook -> HTTP 200 ok
+```
+
+## Test
+
+```bash
+npm test
+```
+
+15 tests pass (`tests/youtube.test.js`, `tests/leagues.test.js`).
+
+## Deploy
+
+The Netlify site (id `21dfadae-e6a8-4e8c-bc45-da7eff549d82`) is **not**
+auto-deployed by a `git push`. Deploy by calling the Netlify MCP tool
+`netlify-deploy-services-updater` with `{"operation":"deploy-site","params":{"siteId":"21dfadae-e6a8-4e8c-bc45-da7eff549d82"}}`.
+It returns a one-time `npx -y @netlify/mcp@latest --site-id … --proxy-path "<token>"`
+command. Run that from the repo root. It uploads the **working directory**,
+committed or not, and prints `Deploy is ready!` when done. Then run
+`remote-status` to confirm production.
+
+## Gotchas
+
+- **Telegram and YouTube are unreachable from the sandbox.** Only
+  `*.netlify.app` gets through. Real feed data only comes via
+  `remote-status`, and a real Telegram reply can't be observed from here at
+  all: `remote-webhook` sends to a fake chat id, so Telegram drops the reply.
+- **`--live` fails in two different ways here.** Node's `fetch` ignores
+  `HTTPS_PROXY`, so you get `getaddrinfo ENOTFOUND www.youtube.com`. With
+  `NODE_USE_ENV_PROXY=1` you get `Proxy response (403) !== 200 when HTTP
+  Tunneling` instead. Either way the bot replies `⚠️ לא הצלחתי להביא תקצירים…`
+  and the driver still exits 0, because the bot did reply. That makes it a
+  handy way to see the error path.
+- **`remote-status` counts highlights before deduplication.** Serie A
+  uploads each match twice (Italian and English title), so `italy: 11/15`
+  turns into fewer videos actually sent. `matchKey()` in `lib/youtube.js`
+  merges the pair.
+- **The feed is capped at the channel's last ~15 uploads.** LaLiga posts
+  mostly previews and press conferences, so at times it has 1–2 highlights.
+  That is the real feed, not a bug.
+- **Deploying uploads uncommitted files.** A leftover temp function goes to
+  production too. Check `git status` before deploying.
+- **Titles contain `|`.** If you regenerate fixtures, don't split on `|` in
+  shell. Write them with Node.
+
+## Troubleshooting
+
+- **`driver error: remote-webhook needs WEBHOOK_SECRET in the env`**: export
+  the value from the Netlify site's env vars first.

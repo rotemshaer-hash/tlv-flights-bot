@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">
+ <title>germany</title>
+ <entry>
+  <yt:videoId>fxDE0000001</yt:videoId>
+  <title>LIVE 🔴 TSG Hoffenheim vs. FC Schalke 04 | Matchday 9 - Bundesliga 2026/27</title>
+  <published>2026-11-08T17:30:00+00:00</published>
+ </entry>
+ <entry>
+  <yt:videoId>fxDE0000002</yt:videoId>
+  <title>Suzuki Became Man of the Match! | SC FREIBURG - UNION BERLIN | Highlights | Matchday 9 – Bundesliga</title>
+  <published>2026-11-08T16:30:00+00:00</published>
+ </entry>
+ <entry>
+  <yt:videoId>fxDE0000003</yt:videoId>
+  <title>1. FC Köln vs. Bayer 04 Leverkusen | Matchday 9 - Bundesliga 2026/27</title>
+  <published>2026-11-08T16:00:00+00:00</published>
+ </entry>
+ <entry>
+  <yt:videoId>fxDE0000004</yt:videoId>
+  <title>Crazy Freekick Opens Score! | 1. FC KÖLN - BAYER 04 LEVERKUSEN | Highlights | Matchday 9 Bundesliga</title>
+  <published>2026-11-08T15:30:00+00:00</published>
+ </entry>
+</feed>
