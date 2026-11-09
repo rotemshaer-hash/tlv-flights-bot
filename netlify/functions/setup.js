@@ -1,47 +1,16 @@
-// One-time setup: open this URL once in a browser (phone is fine) after
-// the site is deployed and TELEGRAM_BOT_TOKEN + WEBHOOK_SECRET are set in
-// Netlify's environment variables. It registers the webhook with Telegram -
-// no terminal needed.
-export default async (req) => {
-  // Setup changes Telegram routing. Never allow anonymous browser GET requests.
-  if (req.method !== "POST") return html("Method not allowed", 405);
-  const adminKey = process.env.SETUP_ADMIN_KEY;
-  if (!adminKey || req.headers.get("x-setup-admin-key") !== adminKey) {
-    return html("Forbidden", 403);
-  }
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const secret = process.env.WEBHOOK_SECRET;
-  const siteUrl = process.env.URL || new URL(req.url).origin;
-
-  if (!token) {
-    return html("חסר TELEGRAM_BOT_TOKEN במשתני הסביבה של Netlify.", 400);
-  }
-  if (!secret) {
-    return html("חסר WEBHOOK_SECRET במשתני הסביבה של Netlify.", 400);
-  }
-
-  const webhookUrl = `${siteUrl}/.netlify/functions/telegram-webhook`;
-
-  const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ url: webhookUrl, secret_token: secret }),
-  });
-  const data = await res.json();
-
-  return html(
-    `<pre>${escapeHtml(JSON.stringify({ webhookUrl, result: data }, null, 2))}</pre>`,
-    res.ok && data.ok ? 200 : 500
-  );
+// Administrative operation: never invoke from a public browser link.
+import { sameSecret,json } from '../../lib/security.js';
+export default async req=>{
+ if(req.method!=='POST')return json({error:'method_not_allowed'},405);
+ if(!sameSecret(req.headers.get('x-setup-admin-key'),process.env.SETUP_ADMIN_KEY))return json({error:'forbidden'},403);
+ const {TELEGRAM_BOT_TOKEN:token,WEBHOOK_SECRET:secret,URL:siteUrl,CONTEXT:context}=process.env;
+ if(context!=='production')return json({error:'production_only'},403);
+ if(!token || !secret || !/^[A-Za-z0-9_-]{1,256}$/.test(secret))return json({error:'missing_or_invalid_configuration'},503);
+ let origin;try {origin=new URL(siteUrl);if(origin.protocol!=='https:'||origin.username||origin.password)throw Error();}catch{return json({error:'invalid_site_url'},503);}
+ const webhookUrl=`${origin.origin}/.netlify/functions/telegram-webhook`;
+ try {
+  const res=await fetch(`https://api.telegram.org/bot${token}/setWebhook`,{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(8000),body:JSON.stringify({url:webhookUrl,secret_token:secret,allowed_updates:['message'],max_connections:10,drop_pending_updates:false})});
+  const data=await res.json();
+  return json({ok:res.ok&&data.ok===true,webhookUrl},res.ok&&data.ok?200:502);
+ }catch{return json({error:'telegram_unavailable'},502);}
 };
-
-function html(body, status) {
-  return new Response(`<!doctype html><meta charset="utf-8">${body}`, {
-    status,
-    headers: { "content-type": "text/html; charset=utf-8" },
-  });
-}
-
-function escapeHtml(s) {
-  return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-}

@@ -18,8 +18,8 @@ test("matchLeague matches English and league names case-insensitively", () => {
 });
 
 test("matchLeague returns null for leagues that aren't offered", () => {
-  assert.equal(matchLeague("צרפת"), null);
-  assert.equal(matchLeague("ligue 1"), null);
+  assert.equal(matchLeague("יפן"), null);
+  assert.equal(matchLeague("j league"), null);
 });
 
 test("every YouTube league has a channel id in the expected format", () => {
@@ -28,14 +28,12 @@ test("every YouTube league has a channel id in the expected format", () => {
   }
 });
 
-test("link leagues point at the rights holder's https video page and name it", () => {
-  assert.deepEqual(
-    LINK_LEAGUES.map((l) => l.key),
-    ["england", "israel"]
-  );
+test("link leagues use the verified official or broadcaster HTTPS destination", () => {
+  const expected = { england: 'sport1.maariv.co.il', israel: 'sport1.maariv.co.il', champions: 'www.uefa.com', france: 'www.youtube.com', argentina: 'afaplay.tv', usa: 'www.mlssoccer.com', 'israel-national': 'www.sport5.co.il' };
+  assert.equal(LINK_LEAGUES.length, Object.keys(expected).length);
   for (const l of LINK_LEAGUES) {
-    assert.match(l.url, /^https:\/\/sport1\.maariv\.co\.il\/.+\/video\/$/);
-    assert.ok(l.source);
+    const url = new URL(l.url);
+    assert.equal(url.protocol, 'https:'); assert.equal(url.hostname, expected[l.key]); assert.ok(l.source);
   }
 });
 
@@ -43,4 +41,11 @@ test("every league is exactly one kind: YouTube channel or link", () => {
   for (const l of LEAGUES) {
     assert.ok(Boolean(l.channelId) !== Boolean(l.url), `${l.key} must have channelId xor url`);
   }
+});
+
+
+test('all five requested additions resolve in Hebrew and English, without confusing Israeli divisions', () => {
+  for(const [name,key] of [['ליגת אלופות','champions'],['ליגה צרפתית ראשונה','france'],['ליגה ארגנטינאית','argentina'],['ליגה ארה"ב','usa'],['ליגה לאומית ישראל','israel-national'],['Ligue 1','france'],['MLS','usa']])assert.equal(matchLeague(name)?.key,key,name);
+  assert.equal(matchLeague('ישראל').key,'israel'); assert.equal(matchLeague('לאומית').key,'israel-national');
+  assert.equal(new Set(LEAGUES.map(l=>l.key)).size,10);
 });

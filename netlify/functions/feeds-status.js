@@ -1,31 +1,11 @@
-// Read-only health check: for each league, whether its YouTube feed loads,
-// how many uploads it returned, how many passed the highlight filter, and
-// a few raw titles so the filter can be checked against real wording.
-// Exposes nothing private - only public video titles.
-import { YOUTUBE_LEAGUES } from "../../lib/leagues.js";
-import { feedUrl, parseFeed, isHighlight } from "../../lib/youtube.js";
-
-export default async () => {
-  const report = {};
-  for (const league of YOUTUBE_LEAGUES) {
-    try {
-      const res = await fetch(feedUrl(league.channelId));
-      if (!res.ok) {
-        report[league.key] = { ok: false, status: res.status };
-        continue;
-      }
-      const entries = parseFeed(await res.text());
-      report[league.key] = {
-        ok: true,
-        total: entries.length,
-        highlights: entries.filter((e) => isHighlight(e.title)).length,
-        titles: entries.slice(0, 8).map((e) => `${isHighlight(e.title) ? "[H] " : ""}${e.title}`),
-      };
-    } catch (err) {
-      report[league.key] = { ok: false, error: String(err.message || err) };
-    }
-  }
-  return new Response(JSON.stringify(report, null, 2), {
-    headers: { "content-type": "application/json; charset=utf-8" },
-  });
+import { YOUTUBE_LEAGUES } from '../../lib/leagues.js';
+import { fetchHighlights } from '../../lib/youtube.js';
+export default async req=>{
+ if(req.method!=='GET')return new Response('Method not allowed',{status:405});
+ const report=Object.fromEntries(await Promise.all(YOUTUBE_LEAGUES.map(async league=>{
+  try {const data=await fetchHighlights(league.channelId,15);return [league.key,{ok:true,total:data.total,highlights:data.highlights.length}];}
+  catch {return [league.key,{ok:false}];}
+ })));
+ return Response.json(report,{headers:{'cache-control':'public, max-age=60','x-content-type-options':'nosniff'}});
 };
+export const config={rateLimit:{action:'rate_limit',aggregateBy:'ip',windowSize:60,windowLimit:10}};

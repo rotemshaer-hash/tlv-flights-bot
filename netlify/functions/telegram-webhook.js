@@ -1,27 +1,26 @@
-import { handleUpdate } from "../../lib/bot.js";
-
-export default async (req) => {
-  if (req.method !== "POST") {
-    return new Response("OK", { status: 200 });
-  }
-
-  const secret = req.headers.get("x-telegram-bot-api-secret-token");
-  if (!process.env.WEBHOOK_SECRET || !process.env.TELEGRAM_BOT_TOKEN || secret !== process.env.WEBHOOK_SECRET) {
-    return new Response("forbidden", { status: 403 });
-  }
-
-  let update;
+import { sameSecret, limitedJson, privateMessage, json, deliveryEnabled } from '../../lib/security.js';
+import { getPool } from '../../lib/database.js';
+import { processUpdate } from '../../lib/process-update.js';
+import { drain } from '../../lib/delivery.js';
+import { sendMessage } from '../../lib/telegram.js';
+export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain,send=sendMessage,env=()=>globalThis.process.env}={}) {
+ return async req=>{
+  if(req.method!=='POST')return json({error:'method_not_allowed'},405);
+  const config=env();
+  if(!config.TELEGRAM_BOT_TOKEN || !sameSecret(req.headers.get('x-telegram-bot-api-secret-token'),config.WEBHOOK_SECRET))return json({error:'forbidden'},403);
+  if(!deliveryEnabled(config))return json({error:'delivery_disabled'},503);
+  let update; try {update=await limitedJson(req);} catch(e){return json({error:'invalid_body'},e.message==='body_too_large'?413:400);}
+  if(!privateMessage(update))return json({ok:true,ignored:true});
   try {
-    update = await req.json();
-  } catch {
-    return new Response("bad request", { status: 400 });
-  }
-
-  try {
-    await handleUpdate(update, process.env);
-  } catch (err) {
-    console.error("handleUpdate failed", err);
-  }
-
-  return new Response("ok", { status: 200 });
-};
+   const db=await pool();
+   const result=await process(db,update,config);
+   // Reply delivery is durable and independently retried by the worker.
+   try {
+    if(result.deleted)await send(config.TELEGRAM_BOT_TOKEN,update.message.chat.id,result.confirmation.text);
+    else await dispatch(db,config,{chatId:update.message.chat.id,limit:20});
+   } catch { console.error('reply_dispatch_failed'); }
+   return json({ok:true});
+  } catch {console.error('update_transaction_failed');return json({error:'temporarily_unavailable'},503);}
+ };
+}
+export default createWebhook();
