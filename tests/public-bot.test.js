@@ -15,7 +15,7 @@ test('league and team choices toggle and removing league removes its teams',asyn
 });
 test('alerts require an eligible league and explicit opt in; stop preserves choices',async()=>{
  let u=user();await reply('/alerts_on',u);assert.equal(u.alerts,false);
- await reply('/league england',u);await reply('/alerts_on',u);assert.equal(u.alerts,false);
+ await reply('/league england',u);await reply('/alerts_on',u);assert.equal(u.alerts,true);
  await reply('/league italy',u);await reply('/alerts_on',u);assert.equal(u.alerts,true);assert.ok(u.subscribed_at);
  await reply('/stop',u);assert.equal(u.alerts,false);assert.ok(u.leagues.includes('italy'));
 });
@@ -26,14 +26,14 @@ test('team matching handles accents, boundaries and league scope',()=>{
  assert.equal(matchesTeams('Juventus-Roma | Highlights','italy',['milan']),false);
  assert.ok(matchesTeams('Bayern-Dortmund','germany',['milan']));
 });
-test('latest filters team highlights and preserves link-only leagues',async()=>{
+test('latest filters teams and never falls back to a league homepage',async()=>{
  const u={...user(),leagues:['spain','england'],teams:['barcelona']};
- const r=await reply('/latest',u,{fetchHighlights:async()=>({highlights:[{title:'Barcelona highlights',videoId:'barca'},{title:'Betis highlights',videoId:'betis'}]})});
- assert.equal(r.replies.length,2);assert.match(r.replies[0].text,/barca/);assert.match(r.replies[1].text,/sport1/);
+ const r=await reply('/latest',u,{fetchLeagueHighlights:async l=>({highlights:l.key==='england'?[]:[{title:'Barcelona highlights',videoId:'barca'},{title:'Betis highlights',videoId:'betis'}]})});
+ assert.equal(r.replies.length,2);assert.equal(r.replies[0].card.url,'https://youtu.be/barca');assert.ok(!r.replies[1].text.includes('https://'));
 });
 test('legacy country buttons still use existing highlight logic',async()=>{
  const r=await reply('ספרד',user(),{fetchHighlights:async()=>({highlights:[{title:'Match Highlights',videoId:'legacy'}]})});
- assert.match(r.replies.at(-1).text,/legacy/);
+ assert.equal(r.replies.at(-1).card.url,'https://youtu.be/legacy');
 });
 test('delete needs a separate explicit confirmation',async()=>{
  assert.equal((await reply('/delete')).remove,false);assert.equal((await reply('/delete_confirm')).remove,true);
@@ -71,14 +71,14 @@ test('setup blocks browser GET and unauthenticated POST',async()=>{
  assert.equal((await setup(new Request('https://example.com',{method:'POST'}))).status,403);
 });
 test('invalid unicode entities do not crash RSS parser',()=>{assert.equal(decodeEntities('&#99999999;'),'&#99999999;');});
-test('all five new league buttons return a source link inside Telegram without fetching an unverified feed',async()=>{
+test('all five new league buttons report unavailable sources without generic links',async()=>{
  for(const name of ['ליגת האלופות','צרפת','ארגנטינה','ארה״ב','לאומית ישראל']){
   const r=await reply(name,user(),{fetchHighlights:async()=>{throw Error('must not fetch unverified source');}});
-  assert.equal(r.replies.length,1,name);assert.match(r.replies[0].text,/https:\/\//);assert.match(r.replies[0].text,/קישור בלבד/);
+  assert.equal(r.replies.length,1,name);assert.ok(!r.replies[0].text.includes('https://'));assert.match(r.replies[0].text,/אינו זמין/);
  }
 });
 test('new league preferences persist in public command flow and latest includes every source',async()=>{
  const u=user();for(const key of ['champions','france','argentina','usa','israel-national'])await reply(`/league ${key}`,u);
- assert.equal(u.leagues.length,5);const r=await reply('/latest',u);assert.equal(r.replies.length,5);
- await reply('/alerts_on',u);assert.equal(u.alerts,false);
+ assert.equal(u.leagues.length,5);const r=await reply('/latest',u,{fetchLeagueHighlights:async()=>({highlights:[]})});assert.equal(r.replies.length,5);
+ await reply('/alerts_on',u);assert.equal(u.alerts,true);
 });

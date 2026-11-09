@@ -1,3 +1,5 @@
+> Latest source/card status: [MATCH-SOURCES-2026-11-09.md](MATCH-SOURCES-2026-11-09.md). This supersedes earlier link-only source counts below.
+
 # Football public v2 — release candidate, not published
 
 ## Continuation point

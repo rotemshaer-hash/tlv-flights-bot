@@ -29,7 +29,7 @@ test("every YouTube league has a channel id in the expected format", () => {
 });
 
 test("link leagues use the verified official or broadcaster HTTPS destination", () => {
-  const expected = { england: 'sport1.maariv.co.il', israel: 'sport1.maariv.co.il', champions: 'www.uefa.com', france: 'www.youtube.com', argentina: 'afaplay.tv', usa: 'www.mlssoccer.com', 'israel-national': 'www.sport5.co.il' };
+  const expected = { england: 'sport1.maariv.co.il', israel: 'sport1.maariv.co.il', champions: 'www.uefa.com', 'israel-national': 'www.sport5.co.il' };
   assert.equal(LINK_LEAGUES.length, Object.keys(expected).length);
   for (const l of LINK_LEAGUES) {
     const url = new URL(l.url);

@@ -44,7 +44,7 @@ test('notification queue deduplicates, matches preferences, ignores old content 
  const now=Date.now();const published=new Date(now-10000).toISOString();
  const fetchFeed=async()=>({highlights:[{videoId:'a',title:'BARCELONA-BETIS | Highlights',published},{videoId:'b',title:'REAL MADRID-ATLETICO | Highlights',published},{videoId:'old',title:'BARCELONA-BETIS | Highlights',published:'2020-01-01'}]});
  await queueNotifications(pool,{fetchFeed,now});await queueNotifications(pool,{fetchFeed,now});
- const alerts=(await rows('football_outbox')).filter(r=>r.kind==='alert');assert.equal(alerts.length,1);assert.match(alerts[0].payload.text,/youtu.be\/a/);
+ const alerts=(await rows('football_outbox')).filter(r=>r.kind==='alert');assert.equal(alerts.length,1);assert.equal(alerts[0].payload.card.url,'https://youtu.be/a');
  await cmd('/stop');assert.equal((await rows('football_outbox')).filter(r=>r.kind==='alert').length,0);
 });
 test('outbox only sends in production, records success and never sends twice',async()=>{
