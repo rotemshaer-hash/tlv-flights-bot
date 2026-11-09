@@ -29,7 +29,7 @@ test("every YouTube league has a channel id in the expected format", () => {
 });
 
 test("link leagues use the verified official or broadcaster HTTPS destination", () => {
-  const expected = { england: 'sport1.maariv.co.il', israel: 'sport1.maariv.co.il', champions: 'www.uefa.com', 'israel-national': 'www.sport5.co.il' };
+  const expected = { 'uefa-national':'www.uefa.com', england: 'sport1.maariv.co.il', israel: 'sport1.maariv.co.il', champions: 'www.uefa.com', 'israel-national': 'www.sport5.co.il' };
   assert.equal(LINK_LEAGUES.length, Object.keys(expected).length);
   for (const l of LINK_LEAGUES) {
     const url = new URL(l.url);
@@ -47,5 +47,5 @@ test("every league is exactly one kind: YouTube channel or link", () => {
 test('all five requested additions resolve in Hebrew and English, without confusing Israeli divisions', () => {
   for(const [name,key] of [['ליגת אלופות','champions'],['ליגה צרפתית ראשונה','france'],['ליגה ארגנטינאית','argentina'],['ליגה ארה"ב','usa'],['ליגה לאומית ישראל','israel-national'],['Ligue 1','france'],['MLS','usa']])assert.equal(matchLeague(name)?.key,key,name);
   assert.equal(matchLeague('ישראל').key,'israel'); assert.equal(matchLeague('לאומית').key,'israel-national');
-  assert.equal(new Set(LEAGUES.map(l=>l.key)).size,10);
+  assert.equal(new Set(LEAGUES.map(l=>l.key)).size,12);
 });

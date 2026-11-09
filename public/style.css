@@ -2,3 +2,5 @@
 
 .cta .arrow{display:inline-block;width:13px;height:13px;border-left:2px solid var(--green);border-top:2px solid var(--green);transform:rotate(-45deg)}
 @media(max-width:420px){header .beta{display:none}.brand{white-space:nowrap}nav{gap:11px;white-space:nowrap}}
+/* Promotional page: browsing stays in Telegram. */
+.hero{grid-template-columns:1fr;max-width:1000px}.hero-copy{max-width:850px}.hero p{line-height:1.7}.hero .button{display:inline-block;margin:20px 0}.steps p{line-height:1.9}.hero h1{font-size:clamp(38px,7vw,76px)}

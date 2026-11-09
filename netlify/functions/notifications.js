@@ -8,7 +8,7 @@ export default async (_req,context)=>{
  if(!deliveryEnabled(env))return json({disabled:true});
  const db=await getPool();
  await cleanup(db);
- const report=env.NOTIFICATIONS_ENABLED==='true'?await queueNotifications(db):{alertsDisabled:true};
+ const report={alertsDisabled:true};
  return json({...report,...await drain(db,env,{limit:40,deadline:Date.now()+10000})});
 };
 export const config={schedule:'*/5 * * * *'};

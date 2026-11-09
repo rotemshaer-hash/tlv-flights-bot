@@ -18,7 +18,7 @@ export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain
    // Reply delivery is durable and independently retried by the worker.
    try {
     if(result.deleted)await send(config.TELEGRAM_BOT_TOKEN,update.message.chat.id,result.confirmation.text);
-    else await dispatch(db,config,{chatId:update.message.chat.id,limit:20});
+    else await dispatch(db,config,{chatId:update.message.chat.id,limit:60,deadline:Date.now()+45000});
    } catch { console.error('reply_dispatch_failed'); }
    return json({ok:true});
   } catch {console.error('update_transaction_failed');return json({error:'temporarily_unavailable'},503);}

@@ -20,16 +20,8 @@ const cmd=(text,id=1)=>processUpdate(pool,update(text,id),{});
 const rows=async table=>(await db.query(`SELECT * FROM ${table}`)).rows;
 const env={CONTEXT:'production',BOT_DELIVERY_ENABLED:'true',TELEGRAM_BOT_TOKEN:'fake'};
 const noop=async()=>{};
-test('migration and real SQL persist independent users; duplicate update queues once',async()=>{
- const u=update('/league spain');await processUpdate(pool,u,{});await processUpdate(pool,u,{});await cmd('/league italy',2);
- const users=await rows('football_users');assert.equal(users.length,2);assert.deepEqual(users[0].leagues,['spain']);assert.deepEqual(users[1].leagues,['italy']);assert.equal((await rows('football_outbox')).length,2);
-});
-test('rate limiting survives invocations, stop is always accepted',async()=>{
- await cmd('/league spain');await cmd('/alerts_on');
- for(let i=0;i<15;i++)await cmd('/settings');
- assert.equal((await rows('football_outbox')).length,13);
- await cmd('/stop');assert.equal((await rows('football_users'))[0].alerts,false);
-});
+
+
 test('rollback removes update claim and preferences on failure',async()=>{
  // Force a database failure during enqueue, after the command changed preferences.
  await db.exec("ALTER TABLE football_outbox ADD CONSTRAINT reject_test CHECK (false) NOT VALID");
@@ -38,15 +30,7 @@ test('rollback removes update claim and preferences on failure',async()=>{
  assert.equal((await db.query('SELECT * FROM football_users WHERE chat_id=9')).rows.length,0);
  await db.exec('ALTER TABLE football_outbox DROP CONSTRAINT reject_test');
 });
-test('notification queue deduplicates, matches preferences, ignores old content and links',async()=>{
- await cmd('/league spain');await cmd('/team barcelona');await cmd('/alerts_on');
- await db.query("UPDATE football_users SET subscribed_at=now()-interval '1 hour'");
- const now=Date.now();const published=new Date(now-10000).toISOString();
- const fetchFeed=async()=>({highlights:[{videoId:'a',title:'BARCELONA-BETIS | Highlights',published},{videoId:'b',title:'REAL MADRID-ATLETICO | Highlights',published},{videoId:'old',title:'BARCELONA-BETIS | Highlights',published:'2020-01-01'}]});
- await queueNotifications(pool,{fetchFeed,now});await queueNotifications(pool,{fetchFeed,now});
- const alerts=(await rows('football_outbox')).filter(r=>r.kind==='alert');assert.equal(alerts.length,1);assert.equal(alerts[0].payload.card.url,'https://youtu.be/a');
- await cmd('/stop');assert.equal((await rows('football_outbox')).filter(r=>r.kind==='alert').length,0);
-});
+
 test('outbox only sends in production, records success and never sends twice',async()=>{
  await cmd('/start');let calls=0;const send=async()=>{calls++;};
  await drain(pool,{...env,CONTEXT:'deploy-preview'},{send});assert.equal(calls,0);
@@ -75,12 +59,26 @@ test('cleanup expires logs and quarantines abandoned claims',async()=>{
  await db.query("UPDATE football_outbox SET created_at=now()-interval '31 days'");await db.query("UPDATE football_updates SET created_at=now()-interval '8 days'");
  await cleanup(pool);assert.equal((await rows('football_outbox')).length,0);assert.equal((await rows('football_updates')).length,0);
 });
-test('admin suspension cannot be bypassed by start; privacy and deletion remain accessible',async()=>{
- const {manageUser}=await import('../lib/admin.js');await cmd('/league spain');await cmd('/alerts_on');
- assert.ok(await manageUser(pool,{chatId:1,action:'suspend'}));
- assert.equal((await cmd('/start')).suspended,true);assert.equal((await cmd('/alerts_on')).suspended,true);
- assert.equal((await rows('football_users'))[0].alerts,false);
+
+test('browsing persists no preferences and retries do not duplicate queued replies',async()=>{
+ const u=update('Start');await processUpdate(pool,u,{});await processUpdate(pool,u,{});
+ assert.equal((await rows('football_outbox')).length,1);
+ const saved=(await rows('football_users'))[0];assert.deepEqual(saved.leagues,[]);assert.deepEqual(saved.teams,[]);assert.equal(saved.alerts,false);
+});
+test('old saved preferences are cleared when user opens the simple menu',async()=>{
+ await cmd('Start');await db.query("UPDATE football_users SET leagues='[\"spain\"]',teams='[\"barcelona\"]',alerts=true");
+ await cmd('Start');const u=(await rows('football_users'))[0];assert.deepEqual(u.leagues,[]);assert.deepEqual(u.teams,[]);assert.equal(u.alerts,false);
+});
+test('simplified browsing keeps rate limiting and allows erasure at the limit',async()=>{
+ for(let i=0;i<15;i++)await cmd('Start');
+ assert.equal((await rows('football_outbox')).length,13);
+ assert.equal((await cmd('/delete_confirm')).deleted,true);
+ assert.equal((await rows('football_users')).length,0);
+});
+test('suspension blocks browsing but permits privacy and deletion',async()=>{
+ const {manageUser}=await import('../lib/admin.js');await cmd('Start');
+ await manageUser(pool,{chatId:1,action:'suspend'});
+ assert.equal((await cmd('/start')).suspended,true);
  assert.equal((await cmd('/privacy')).queued,1);
- await manageUser(pool,{chatId:1,action:'resume'});assert.equal((await rows('football_users'))[0].alerts,false);
- await cmd('/alerts_on');assert.equal((await rows('football_users'))[0].alerts,true);
+ assert.equal((await cmd('/delete_confirm')).deleted,true);
 });

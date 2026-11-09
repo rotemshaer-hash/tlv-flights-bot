@@ -33,3 +33,21 @@ test('Telegram uploads our photo and direct button; API errors propagate without
  await assert.rejects(sendMessage('fake',1,text,extra),e=>e instanceof TelegramError&&e.code===429&&e.retryAfter===8);assert.equal(calls,1);
  }finally{globalThis.fetch=original;}
 });
+test('bundled font renders different text into different PNG pixels',()=>{
+ const base={league:'LaLiga',source:'Official source',published:null};
+ assert.notDeepEqual(renderCard({...base,title:'ALPHA 2 - 0 BETA'}),renderCard({...base,title:'GAMMA 1 - 1 DELTA'}));
+});
+test('national team discovery merges UEFA competitions and refuses club cross-links',async()=>{
+ const {LEAGUES}=await import('../lib/leagues.js');
+ const calls=[];const result=await fetchLeagueHighlights(LEAGUES.find(l=>l.key==='uefa-national'),30,async url=>{
+  calls.push(url);const section=url.includes('european-qualifiers')?'european-qualifiers':'uefanationsleague';
+  return new Response(`<a href="/${section}/video/highlights/demo--france-2-1-spain/">Highlights: France 2-1 Spain</a>`,{headers:{'content-type':'text/html'}});
+ });assert.equal(calls.length,2);assert.equal(result.highlights.length,2);
+ assert.equal(directUrl('uefa-national',path),null);
+});
+test('FIFA feed excludes club highlights from national category',async()=>{
+ const {LEAGUES}=await import('../lib/leagues.js');
+ const titles=['Brazil v Japan Highlights | FIFA World Cup','Club World Cup Highlights','Futsal World Cup Highlights'];
+ const xml='<feed>'+titles.map((title,i)=>`<entry><yt:videoId>test${i}</yt:videoId><title>${title}</title></entry>`).join('')+'</feed>';
+ const r=await fetchLeagueHighlights(LEAGUES.find(l=>l.key==='fifa-national'),30,async()=>new Response(xml));assert.equal(r.highlights.length,1);
+});
