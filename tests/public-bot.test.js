@@ -82,3 +82,18 @@ test('new league preferences persist in public command flow and latest includes 
  assert.equal(u.leagues.length,5);const r=await reply('/latest',u,{fetchLeagueHighlights:async()=>({highlights:[]})});assert.equal(r.replies.length,5);
  await reply('/alerts_on',u);assert.equal(u.alerts,true);
 });
+test('Telegram buttons browse ten leagues and configure preferences without typed commands',async()=>{
+ const u=user();
+ const home=await reply('/start',u);
+ const labels=home.replies[0].reply_markup.keyboard.flat().map(b=>b.text);
+ for(const label of ['🏆 כל הליגות','✅ בחירת ליגות','👕 בחירת קבוצות','🔒 פרטיות'])assert.ok(labels.includes(label));
+ const browse=await reply('🏆 כל הליגות',u);assert.equal(browse.replies[0].reply_markup.keyboard.length,11);
+ await reply('✅ ספרד',u);assert.deepEqual(u.leagues,['spain']);
+ const teams=await reply('👕 בחירת קבוצות',u);assert.ok(teams.replies[0].reply_markup.keyboard.flat().some(b=>b.text==='👕 ברצלונה'));
+ await reply('👕 ברצלונה',u);assert.deepEqual(u.teams,['barcelona']);
+ const privacy=await reply('🔒 פרטיות',u);assert.ok(privacy.replies[0].reply_markup.keyboard.flat().some(b=>b.text==='🗑 מחיקת הנתונים'));
+ const confirm=await reply('🗑 מחיקת הנתונים',u);assert.equal(confirm.remove,false);
+ assert.equal((await reply('🏠 תפריט ראשי',u)).remove,false);
+ const old=await reply('ספרד',u,{fetchLeagueHighlights:async()=>({highlights:[]})});
+ assert.ok(old.replies[0].reply_markup.keyboard.flat().some(b=>b.text==='🏆 כל הליגות'));
+});
