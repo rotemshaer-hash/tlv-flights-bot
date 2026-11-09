@@ -1,12 +1,13 @@
+import { runtimeEnv } from '../../lib/runtime-env.js';
 import { sameSecret, limitedJson, privateMessage, json, deliveryEnabled } from '../../lib/security.js';
 import { getPool } from '../../lib/database.js';
 import { processUpdate } from '../../lib/process-update.js';
 import { drain } from '../../lib/delivery.js';
 import { sendMessage } from '../../lib/telegram.js';
-export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain,send=sendMessage,env=()=>globalThis.process.env}={}) {
- return async req=>{
+export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain,send=sendMessage,env=runtimeEnv}={}) {
+ return async (req,context)=>{
   if(req.method!=='POST')return json({error:'method_not_allowed'},405);
-  const config=env();
+  const config=env(context);
   if(!config.TELEGRAM_BOT_TOKEN || !sameSecret(req.headers.get('x-telegram-bot-api-secret-token'),config.WEBHOOK_SECRET))return json({error:'forbidden'},403);
   if(!deliveryEnabled(config))return json({error:'delivery_disabled'},503);
   let update; try {update=await limitedJson(req);} catch(e){return json({error:'invalid_body'},e.message==='body_too_large'?413:400);}

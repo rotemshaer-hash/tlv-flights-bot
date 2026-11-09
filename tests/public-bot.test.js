@@ -97,3 +97,14 @@ test('Telegram buttons browse ten leagues and configure preferences without type
  const old=await reply('ספרד',u,{fetchLeagueHighlights:async()=>({highlights:[]})});
  assert.ok(old.replies[0].reply_markup.keyboard.flat().some(b=>b.text==='🏆 כל הליגות'));
 });
+test('Functions deployment context enables production without build CONTEXT and rejects previews',async()=>{
+ const {runtimeEnv}=await import('../lib/runtime-env.js');
+ const {deliveryEnabled}=await import('../lib/security.js');
+ assert.equal(deliveryEnabled(runtimeEnv({deploy:{context:'production'}},{BOT_DELIVERY_ENABLED:'true'})),true);
+ assert.equal(deliveryEnabled(runtimeEnv({deploy:{context:'deploy-preview'}},{BOT_DELIVERY_ENABLED:'true',CONTEXT:'production'})),false);
+ assert.equal(deliveryEnabled(runtimeEnv({},{BOT_DELIVERY_ENABLED:'true',CONTEXT:'production'})),false);
+ let called=0;
+ const handler=createWebhook({env:ctx=>runtimeEnv(ctx,{TELEGRAM_BOT_TOKEN:'fake',WEBHOOK_SECRET:'secret',BOT_DELIVERY_ENABLED:'true'}),pool:async()=>({}),process:async()=>{called++;return {};},dispatch:async()=>{}});
+ const response=await handler(new Request('https://example.test',{method:'POST',headers:{'x-telegram-bot-api-secret-token':'secret'},body:JSON.stringify(update('Start'))}),{deploy:{context:'production'}});
+ assert.equal(response.status,200);assert.equal(called,1);
+});
