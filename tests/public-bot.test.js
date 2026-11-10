@@ -77,7 +77,7 @@ test('Functions deployment context enables production without build CONTEXT and 
 });
 test('simple English menu exposes twelve competitions without settings or saved teams',async()=>{
  const r=await reply('Start');const labels=r.replies[0].reply_markup.keyboard.flat().map(b=>b.text);
- assert.equal(labels.length,12);assert.ok(labels.includes('FIFA National Teams'));assert.ok(labels.includes('UEFA National Teams'));
+ assert.equal(labels.length,12);assert.ok(labels.includes('🌐 FIFA National Teams'));assert.ok(labels.includes('🌍 UEFA National Teams'));
  assert.ok(labels.every(l=>!/[\u0590-\u05ff]/.test(l)));
  for(const old of ['/teams','/settings','/alerts_on','⚙️ העדפות']){
   const u={...user(),leagues:['spain'],teams:['barcelona'],alerts:true};await reply(old,u);
@@ -99,5 +99,21 @@ test('all competitions handle empty or failed sources in English',async()=>{
   assert.match(empty.replies[0].text,/No match highlights/);
   const failed=await reply(l.league,user(),{fetchLeagueHighlights:async()=>{throw Error();}});
   assert.match(failed.replies[0].text,/temporarily unavailable/);
+ }
+});
+
+test('every flag or symbol button routes to its competition and keeps plain names working',async()=>{
+ const {LEAGUES,leagueLabel,matchLeague}=await import('../lib/leagues.js');
+ const home=await reply('/start');
+ const labels=home.replies[0].reply_markup.keyboard.flat().map(b=>b.text);
+ assert.deepEqual(labels,LEAGUES.map(leagueLabel));
+ for(const league of LEAGUES){
+  assert.ok(league.icon);
+  assert.equal(matchLeague(leagueLabel(league)),league);
+  assert.equal(matchLeague(league.league),league);
+  let selected;
+  const r=await reply(leagueLabel(league),user(),{fetchLeagueHighlights:async(l)=>{selected=l.key;return {highlights:[]};}});
+  assert.equal(selected,league.key);
+  assert.ok(r.replies[0].text.startsWith(leagueLabel(league)));
  }
 });
