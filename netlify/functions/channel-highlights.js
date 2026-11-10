@@ -33,13 +33,6 @@ export default async (_request, context) => {
     }
     const pool = await getPool();
     const send = (channel,text,options)=>sendMessage(token,channel,text,options);
-    let navigation;
-    try {
-      navigation = await ensureChannelNavigation(pool,CHANNEL,member.can_edit_messages===true,send,
-        messageId=>telegram('pinChatMessage',{chat_id:CHANNEL,message_id:messageId,disable_notification:true}));
-    } catch {
-      navigation = 'failed';
-    }
     const discoveryBudget = AbortSignal.timeout(12000);
     const boundedFetch = (url, options = {}) => fetch(url, {
       ...options, signal:options.signal ? AbortSignal.any([options.signal, discoveryBudget]) : discoveryBudget
@@ -50,6 +43,14 @@ export default async (_request, context) => {
     }));
     const sources = results.filter(result=>result.status==='fulfilled').map(result=>result.value);
     const report = await publishChannelHighlights(pool, CHANNEL, sources, send, deadline);
+    let navigation;
+    try {
+      navigation = await ensureChannelNavigation(pool,CHANNEL,member.can_edit_messages===true,send,
+        messageId=>telegram('pinChatMessage',{chat_id:CHANNEL,message_id:messageId,disable_notification:true}),
+        (messageId,text,options)=>telegram('editMessageText',{chat_id:CHANNEL,message_id:messageId,text,...options}));
+    } catch {
+      navigation = 'failed';
+    }
     console.info('channel_publication', JSON.stringify({...report, navigation, sources:sources.length}));
     return json(report);
   } catch {
