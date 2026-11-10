@@ -111,3 +111,14 @@ test("fetchHighlights throws on a failed feed request", async () => {
   const fakeFetch = async () => ({ ok: false, status: 404 });
   await assert.rejects(() => fetchHighlights("UCbad", 5, fakeFetch), /404/);
 });
+
+
+test("feed retries the alternate YouTube hostname after an upstream failure", async () => {
+  const urls = [];
+  const result = await fetchHighlights("UCtest", 5, async (url) => {
+    urls.push(url);
+    return urls.length === 1 ? new Response(null, {status: 503}) : new Response(FEED);
+  });
+  assert.equal(new URL(urls[1]).hostname, "youtube.com");
+  assert.equal(result.highlights[0].videoId, "abc123");
+});

@@ -4,7 +4,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["assets/CardSans.ttf"]
+  included_files = ["assets/CardSans.ttf", "public/rs-live-football.jpg"]
   external_node_modules = ["@resvg/resvg-js"]
 
 [[headers]]
