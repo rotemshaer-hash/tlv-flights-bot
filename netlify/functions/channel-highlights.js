@@ -1,3 +1,4 @@
+import { ensureChannelNavigation } from '../../lib/channel-navigation.js';
 import { runtimeEnv } from '../../lib/runtime-env.js';
 import { activeBotEnv, NEXT_BOT_USERNAME } from '../../lib/next-bot.js';
 import { deliveryEnabled, json } from '../../lib/security.js';
@@ -30,6 +31,15 @@ export default async (_request, context) => {
       console.warn('channel_post_permission_missing');
       return json({error:'channel_post_permission_missing'},403);
     }
+    const pool = await getPool();
+    const send = (channel,text,options)=>sendMessage(token,channel,text,options);
+    let navigation;
+    try {
+      navigation = await ensureChannelNavigation(pool,CHANNEL,member.can_edit_messages===true,send,
+        messageId=>telegram('pinChatMessage',{chat_id:CHANNEL,message_id:messageId,disable_notification:true}));
+    } catch {
+      navigation = 'failed';
+    }
     const discoveryBudget = AbortSignal.timeout(12000);
     const boundedFetch = (url, options = {}) => fetch(url, {
       ...options, signal:options.signal ? AbortSignal.any([options.signal, discoveryBudget]) : discoveryBudget
@@ -39,9 +49,8 @@ export default async (_request, context) => {
       return {league, videos:result.cached ? [] : result.highlights};
     }));
     const sources = results.filter(result=>result.status==='fulfilled').map(result=>result.value);
-    const report = await publishChannelHighlights(await getPool(), CHANNEL, sources,
-      (channel,text,options)=>sendMessage(token,channel,text,options), deadline);
-    console.info('channel_publication', JSON.stringify({...report, sources:sources.length}));
+    const report = await publishChannelHighlights(pool, CHANNEL, sources, send, deadline);
+    console.info('channel_publication', JSON.stringify({...report, navigation, sources:sources.length}));
     return json(report);
   } catch {
     console.error('channel_publication_failed');

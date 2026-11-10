@@ -23,6 +23,30 @@ test('channel skips its initial archive and posts each new verified URL once', a
     assert.equal((await seed([original,fresh])).sent,1);
     assert.equal((await seed([original,fresh])).sent,0);
     assert.equal(sent[0][2].reply_markup.inline_keyboard[0][0].url, fresh.url);
+    assert.match(sent[0][1], /#SerieA$/);
+  } finally {
+    await db.close();
+  }
+});
+
+test('navigation posts once and can be pinned after permissions are granted', async () => {
+  const { ensureChannelNavigation } = await import('../lib/channel-navigation.js');
+  const db = new PGlite();
+  try {
+    await db.exec(await readFile(new URL('../netlify/database/migrations/20261110133000_channel_navigation.sql', import.meta.url), 'utf8'));
+    let sends = 0, pins = 0;
+    const send = async (_channel,text) => {
+      sends++;
+      assert.match(text, /#SerieA/);
+      assert.match(text, /#LaLiga/);
+      return {result:{message_id:42}};
+    };
+    const pin = async id => { assert.equal(id,42); pins++; return true; };
+    assert.equal(await ensureChannelNavigation(db,'@channel',false,send,pin),'posted_without_pin_permission');
+    assert.equal(await ensureChannelNavigation(db,'@channel',true,send,pin),'pinned');
+    assert.equal(await ensureChannelNavigation(db,'@channel',true,send,pin),'pinned');
+    assert.equal(sends,1);
+    assert.equal(pins,1);
   } finally {
     await db.close();
   }
