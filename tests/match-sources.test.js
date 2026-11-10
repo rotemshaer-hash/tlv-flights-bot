@@ -64,3 +64,11 @@ test('Sport 1 video pages yield direct match links with clean titles and skip pa
  assert.equal(parseMatchPage('israel',html,50).highlights.length,1);
  assert.equal(directUrl('england','https://evil.test/world-soccer/premier-league/video/1992630/'),null);
 });
+
+test('competition cards retain safe palette selection and vary by league',()=>{
+ const video={title:'TEAM A 2 - 1 TEAM B',videoId:'123'};
+ const italy=matchMessage({key:'italy',league:'Serie A'},video).card;
+ const spain={...italy,competition:'spain'};
+ assert.notDeepEqual(renderCard(italy),renderCard(spain));
+ assert.ok(!cardSvg({...italy,competition:'<script>'}).includes('<script>'));
+});
