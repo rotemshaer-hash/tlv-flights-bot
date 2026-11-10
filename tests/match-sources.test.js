@@ -51,3 +51,16 @@ test('FIFA feed excludes club highlights from national category',async()=>{
  const xml='<feed>'+titles.map((title,i)=>`<entry><yt:videoId>test${i}</yt:videoId><title>${title}</title></entry>`).join('')+'</feed>';
  const r=await fetchLeagueHighlights(LEAGUES.find(l=>l.key==='fifa-national'),30,async()=>new Response(xml));assert.equal(r.highlights.length,1);
 });
+test('Sport 1 video pages yield direct match links with clean titles and skip partial clips',()=>{
+ const html=`<a href="/world-soccer/premier-league/video/1992630/"><span>04:02</span><h3 class="title-text">תקציר: יונייטד – וילה 4:4</h3></a>
+ <a href="/world-soccer/premier-league/video/1992630/">duplicate</a>
+ <a href="/world-soccer/premier-league/video/1992521/"><h3>צפו: 2:2 במחצית</h3></a>
+ <a href="/world-soccer/premier-league/video/1992383/"><h3>צפו בשער: ליברפול 0:1</h3></a>
+ <a href="/world-soccer/premier-league/video/">generic page</a>
+ <a href="/israeli-soccer/ligat-haal/video/1992787/"><h3>צפו: הפועל 0:1</h3></a>`;
+ const r=parseMatchPage('england',html,50);assert.equal(r.highlights.length,1);
+ assert.equal(r.highlights[0].url,'https://sport1.maariv.co.il/world-soccer/premier-league/video/1992630/');
+ assert.equal(r.highlights[0].title,'תקציר: יונייטד – וילה 4:4');
+ assert.equal(parseMatchPage('israel',html,50).highlights.length,1);
+ assert.equal(directUrl('england','https://evil.test/world-soccer/premier-league/video/1992630/'),null);
+});
