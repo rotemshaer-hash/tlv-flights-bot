@@ -4,7 +4,7 @@ const status = document.querySelector('#status');
 const results = document.querySelector('#results');
 const heading = document.querySelector('#result-heading');
 let activeRequest;
-const dateFormat = new Intl.DateTimeFormat('he-IL',{dateStyle:'medium',timeZone:'Asia/Jerusalem'});
+const dateFormat = new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'Asia/Jerusalem'});
 
 function append(parent, tag, text) {
   const node = document.createElement(tag);
@@ -20,26 +20,26 @@ async function selectLeague(league, button) {
   for (const item of leagues.children) item.setAttribute('aria-pressed',String(item===button));
   heading.textContent = league.label;
   results.replaceChildren();
-  status.textContent = 'טוען תקצירים…';
+  status.textContent = 'Loading highlights…';
   try {
     const response = await fetch(endpoint+'?league='+encodeURIComponent(league.key),{signal:request.signal});
     if (!response.ok) throw Error('source_unavailable');
     const {highlights} = await response.json();
     if (request.signal.aborted) return;
-    status.textContent = highlights.length ? '' : 'אין כרגע תקצירים זמינים לליגה הזו.';
+    status.textContent = highlights.length ? '' : 'No highlights are currently available.';
     for (const video of highlights) {
       const article = append(results,'article','');
       append(article,'h3',video.title).dir = 'auto';
       const date = Date.parse(video.matchDate || video.published);
       append(article,'p',video.source + (Number.isFinite(date) ? ' · '+dateFormat.format(date) : '')).dir = 'auto';
-      if (video.availabilityUnverified) append(article,'p','זמינות הצפייה בישראל טרם אומתה.');
-      const link = append(article,'a','▶ לצפייה בתקציר');
+      if (video.availabilityUnverified) append(article,'p','Playback availability in Israel has not been verified.');
+      const link = append(article,'a','▶ Watch highlights');
       link.href = video.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
   } catch {
-    if (!request.signal.aborted) status.textContent = 'מקור התקצירים לא זמין כרגע. לחצו שוב על הליגה כדי לנסות מחדש.';
+    if (!request.signal.aborted) status.textContent = 'The source is temporarily unavailable. Tap the league again to retry.';
   }
 }
 
@@ -53,7 +53,7 @@ try {
     button.setAttribute('aria-pressed','false');
     button.addEventListener('click',()=>selectLeague(league,button));
   }
-  status.textContent = 'בחרו ליגה כדי לראות את התקצירים שלה.';
+  status.textContent = 'Select a league to see its latest highlights.';
 } catch {
-  status.textContent = 'טעינת הליגות נכשלה. רעננו את המסך ונסו שוב.';
+  status.textContent = 'Could not load the leagues. Refresh and try again.';
 }

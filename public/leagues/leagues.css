@@ -12,3 +12,17 @@ button[aria-pressed=true]{background:#224781;border-color:#78b8ff}
 article{padding:14px;border:1px solid #384965;border-radius:14px;background:#151f32;overflow-wrap:anywhere}
 article h3{margin:0 0 8px;font-size:1rem}p{line-height:1.55;color:#bdc9df}a{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:8px;background:#a5cbff;color:#08182d;font-weight:700;text-decoration:none}
 :focus-visible{outline:2px solid #9ddcff;outline-offset:3px}
+
+/* Light matchday palette */
+:root{color-scheme:light;color:#142c4a;background:#f2f7fc}
+body{min-height:100vh;background:linear-gradient(145deg,#e1efff,#f6f9fd 55%)}
+header{background:linear-gradient(120deg,#174679,#246caa);border:0;color:white;box-shadow:0 10px 24px #153f7520}
+header span{color:#e5f1ff}
+button{background:white;color:#173c66;border-color:#cbdced;font-weight:650}
+button[aria-pressed=true]{background:#dcecff;border-color:#528ac3;color:#163e72}
+article{background:white;border-color:#d7e4f2;border-inline-start:4px solid #6ba6d8;box-shadow:0 5px 14px #153f750b}
+article h3{line-height:1.4}
+p{color:#465e78}
+#status:not(:empty){margin-bottom:10px}
+a{background:#205c98;color:white;min-height:42px;display:inline-flex;align-items:center}
+:focus-visible{outline-color:#155fa3}
