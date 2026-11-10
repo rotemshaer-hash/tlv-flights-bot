@@ -18,6 +18,10 @@ test('channel skips its initial archive and posts each new verified URL once', a
     assert.deepEqual(await run([original]), {sent:0,baselined:1});
     assert.equal((await run([original,fresh,{...fresh,url:'https://youtu.be/unverified',availabilityUnverified:true}])).sent, 1);
     assert.equal((await run([fresh])).sent, 0);
+    const seed = videos => publishChannelHighlights(pool, '@seed', [{league,videos}],
+      async (...args) => {sent.push(args);}, Date.now()+5000);
+    assert.equal((await seed([original,fresh])).sent,1);
+    assert.equal((await seed([original,fresh])).sent,0);
     assert.equal(sent[0][2].reply_markup.inline_keyboard[0][0].url, fresh.url);
   } finally {
     await db.close();
