@@ -30,7 +30,7 @@ test('channel skips its initial archive and posts each new verified URL once', a
 });
 
 test('navigation posts once and can be pinned after permissions are granted', async () => {
-  const { ensureChannelNavigation, recordLeaguePost } = await import('../lib/channel-navigation.js');
+  const { ensureChannelNavigation } = await import('../lib/channel-navigation.js');
   const db = new PGlite();
   try {
     await db.exec(await readFile(new URL('../netlify/database/migrations/20261110133000_channel_navigation.sql', import.meta.url), 'utf8'));
@@ -38,21 +38,20 @@ test('navigation posts once and can be pinned after permissions are granted', as
     let sends = 0, pins = 0;
     const send = async (_channel,text) => {
       sends++;
-      assert.match(text, /בקרוב/);
+      assert.match(text, /לפי ליגה/);
       return {result:{message_id:42}};
     };
     const pin = async id => { assert.equal(id,42); pins++; return true; };
     assert.equal(await ensureChannelNavigation(db,'@channel',false,send,pin),'posted_without_pin_permission');
     assert.equal(await ensureChannelNavigation(db,'@channel',true,send,pin),'pinned');
     assert.equal(await ensureChannelNavigation(db,'@channel',true,send,pin),'pinned');
-    await recordLeaguePost(db,'@channel',{key:'italy'},{result:{message_id:43}});
-    await recordLeaguePost(db,'@channel',{key:'italy'},{result:{message_id:41}});
+    await db.query("UPDATE football_channel_navigation SET menu_version='old' WHERE channel='@channel'");
     let edits = 0;
     const edit = async (id,text,options) => {
       edits++;
       assert.equal(id,42);
       assert.doesNotMatch(text, /Serie A/);
-      assert.equal(options.reply_markup.inline_keyboard[0][0].url,'https://t.me/channel/43');
+      assert.equal(options.reply_markup.inline_keyboard[0][0].url,'https://t.me/rsfootballhighlights_bot?startapp');
       return true;
     };
     assert.equal(await ensureChannelNavigation(db,'@channel',true,send,pin,edit),'pinned');
