@@ -38,7 +38,7 @@ test('navigation posts once and can be pinned after permissions are granted', as
     let sends = 0, pins = 0;
     const send = async (_channel,text) => {
       sends++;
-      assert.match(text, /לפי ליגה/);
+      assert.match(text, /Football highlights by league/);
       return {result:{message_id:42}};
     };
     const pin = async id => { assert.equal(id,42); pins++; return true; };
