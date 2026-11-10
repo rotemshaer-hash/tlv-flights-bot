@@ -1,3 +1,4 @@
+import { activeBotEnv } from '../../lib/next-bot.js';
 import { runtimeEnv } from '../../lib/runtime-env.js';
 import { sameSecret, limitedJson, privateMessage, json, deliveryEnabled } from '../../lib/security.js';
 import { getPool } from '../../lib/database.js';
@@ -7,7 +8,11 @@ import { sendMessage } from '../../lib/telegram.js';
 export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain,send=sendMessage,env=runtimeEnv}={}) {
  return async (req,context)=>{
   if(req.method!=='POST')return json({error:'method_not_allowed'},405);
-  const config=env(context);
+  const original=env(context);
+  const config=activeBotEnv(original);
+  const isNext=new URL(req.url).searchParams.get('bot')==='next';
+  if(config.NEXT_BOT_ACTIVE && !isNext && sameSecret(req.headers.get('x-telegram-bot-api-secret-token'),original.WEBHOOK_SECRET))return json({ok:true,ignored:true});
+  if(isNext!==!!config.NEXT_BOT_ACTIVE)return json({error:'forbidden'},403);
   if(!config.TELEGRAM_BOT_TOKEN || !sameSecret(req.headers.get('x-telegram-bot-api-secret-token'),config.WEBHOOK_SECRET))return json({error:'forbidden'},403);
   if(!deliveryEnabled(config))return json({error:'delivery_disabled'},503);
   let update; try {update=await limitedJson(req);} catch(e){return json({error:'invalid_body'},e.message==='body_too_large'?413:400);}
