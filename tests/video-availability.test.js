@@ -31,3 +31,11 @@ test('reported fixture uses only its verified club replacement and correct attri
  const unknown=await fetchHighlights('test',50,async url=>new Response(url.includes('/feeds/')?xml:'consent required'),{checkRegion:'IL'});
  assert.equal(unknown.highlights.length,0);assert.equal(unknown.availabilityOmitted,1);
 });
+
+test('missing region metadata keeps unverified clips without restoring a known blocked link',async()=>{
+ const xml=feed([['allowed0001','English | GENOA-MILAN | HIGHLIGHTS'],['gdRtRsSLbOU','Due Reti | FIORENTINA-JUVENTUS | HIGHLIGHTS']]);
+ const result=await fetchHighlights('test',50,async url=>new Response(url.includes('/feeds/')?xml:'consent required'),{checkRegion:'IL'});
+ assert.deepEqual(result.highlights.map(v=>v.videoId),['allowed0001']);
+ assert.equal(result.highlights[0].availabilityUnverified,true);
+ assert.match(matchMessage({league:'Serie A'},result.highlights[0]).text,/Availability in Israel is unverified/);
+});
