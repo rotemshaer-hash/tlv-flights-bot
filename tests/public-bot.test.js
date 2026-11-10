@@ -89,6 +89,7 @@ test('each league tap fetches fresh highlights, ignores saved teams and preserve
  const u={...user(),teams:['barcelona'],leagues:['italy']};
  const first=await reply('LaLiga',u,deps);const second=await reply('LaLiga',u,deps);
  assert.equal(first.replies.length,13);assert.notEqual(first.replies[1].card.url,second.replies[1].card.url);
+ assert.equal(first.replies[0].reply_markup,undefined);
  assert.ok(first.replies[1].reply_markup.inline_keyboard[0][0].url);
  assert.deepEqual(u.leagues,[]);assert.deepEqual(u.teams,[]);
 });
@@ -105,6 +106,7 @@ test('all competitions handle empty or failed sources in English',async()=>{
 test('every flag or symbol button routes to its competition and keeps plain names working',async()=>{
  const {LEAGUES,leagueLabel,matchLeague}=await import('../lib/leagues.js');
  const home=await reply('/start');
+ assert.equal(home.replies[0].reply_markup.one_time_keyboard,true);
  const labels=home.replies[0].reply_markup.keyboard.flat().map(b=>b.text);
  assert.deepEqual(labels,LEAGUES.map(leagueLabel));
  for(const league of LEAGUES){
