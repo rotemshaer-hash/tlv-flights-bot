@@ -37,12 +37,15 @@ test('bundled font renders different text into different PNG pixels',()=>{
  const base={league:'LaLiga',source:'Official source',published:null};
  assert.notDeepEqual(renderCard({...base,title:'ALPHA 2 - 0 BETA'}),renderCard({...base,title:'GAMMA 1 - 1 DELTA'}));
 });
-test('national team discovery merges UEFA competitions and refuses club cross-links',async()=>{
+test('national team discovery merges dated UEFA competitions and tolerates blocked alternatives',async()=>{
  const {LEAGUES}=await import('../lib/leagues.js');
  const calls=[];const result=await fetchLeagueHighlights(LEAGUES.find(l=>l.key==='uefa-national'),30,async url=>{
-  calls.push(url);const section=url.includes('european-qualifiers')?'european-qualifiers':'uefanationsleague';
-  return new Response(`<a href="/${section}/video/highlights/demo--france-2-1-spain/">Highlights: France 2-1 Spain</a>`,{headers:{'content-type':'text/html'}});
- });assert.equal(calls.length,2);assert.equal(result.highlights.length,2);
+  calls.push(url);if(!url.includes('www.uefa.com'))throw Error('blocked');
+  const section=url.includes('european-qualifiers')?'european-qualifiers':'uefanationsleague';
+  return new Response(`<article><time datetime="${new Date(Date.now()-1000).toISOString()}"></time><a href="/${section}/video/highlights/demo--portugal-2-1-denmark/">Highlights: Portugal 2-1 Denmark</a></article>`,{headers:{'content-type':'text/html'}});
+ });assert.ok(calls.includes('https://www.uefa.com/european-qualifiers/'));
+ assert.equal(result.highlights.filter(v=>v.title.includes('Portugal')).length,2);
+ assert.ok(result.highlights.filter(v=>v.title.includes('Portugal')).every(v=>v.requiresRegistration));
  assert.equal(directUrl('uefa-national',path),null);
 });
 test('FIFA feed excludes club highlights from national category',async()=>{

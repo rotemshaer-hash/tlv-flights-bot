@@ -33,7 +33,8 @@ async function selectLeague(league, button) {
       const date = Date.parse(video.matchDate || video.published);
       append(article,'p',video.source + (Number.isFinite(date) ? ' · '+dateFormat.format(date) : '')).dir = 'auto';
       if (video.availabilityUnverified) append(article,'p','Playback availability in Israel has not been verified.');
-      const link = append(article,'a','▶ Watch highlights');
+      if (video.requiresRegistration) append(article,'p','UEFA account required · Free registration');
+      const link = append(article,'a',video.requiresRegistration?'▶ Watch on UEFA · Sign up':'▶ Watch highlights');
       link.href = video.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
