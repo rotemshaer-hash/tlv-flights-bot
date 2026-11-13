@@ -61,6 +61,19 @@ test('reviewed editorial recap admits only its exact video and never crawls its 
  assert.equal((await run(player)).highlights.find(v=>v.id==='M9QfF9LG_NM').source,'Urish Football · YouTube');
  assert.ok(!(await run({...player,videoDetails:{...player.videoDetails,title:'Italy 3-1 France | Highlights'}})).highlights.some(v=>v.id==='M9QfF9LG_NM'));
 });
+test('datacenter bot challenge uses a bounded verified cache, never ordinary login or a regional block',async()=>{
+ const checked=Date.parse('2026-11-13T14:00:00Z');
+ const challenge={playabilityStatus:{status:'LOGIN_REQUIRED',reason:"Sign in to confirm you’re not a bot"}};
+ const run=async(p,date=checked)=>fetchNationalHighlights(50,async url=>{
+  if(url.includes('watch?v=x-L0LGxbMIo'))return new Response('var ytInitialPlayerResponse = '+JSON.stringify(p)+';',{headers:{'content-type':'text/html'}});
+  throw Error('unavailable');
+ },parseMatchPage,date);
+ assert.ok((await run(challenge)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
+ assert.ok(!(await run({playabilityStatus:{status:'LOGIN_REQUIRED',reason:'Sign in to confirm your age'}})).highlights.some(v=>v.id==='x-L0LGxbMIo'));
+ const blocked={...challenge,videoDetails:{videoId:'x-L0LGxbMIo'},microformat:{playerMicroformatRenderer:{availableCountries:['TR']}}};
+ assert.ok(!(await run(blocked)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
+ assert.ok(!(await run(challenge,checked+86400000)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
+});
 test('UEFA dates come from timeago metadata instead of disappearing',()=>{
  const r=parseMatchPage('uefa-national',`<div class="js-video-item"><a href="/uefanationsleague/video/highlights/demo--armenia-cyprus/" title="Highlights: Armenia 1-1 Cyprus"><span data-plugin="timeago" data-options='{ "targetDate":"2026-11-12T23:12:29Z" }'></span></a></div>`);
  assert.equal(r.highlights[0].published,'2026-11-12T23:12:29.000Z');
