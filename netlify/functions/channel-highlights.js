@@ -8,7 +8,9 @@ import { fetchLeagueHighlights } from '../../lib/match-sources.js';
 import { publishChannelHighlights } from '../../lib/channel-publication.js';
 import { sendMessage } from '../../lib/telegram.js';
 
+// Keep the original database key so a username change cannot replay archives.
 const CHANNEL = '@rsfootballhighlights';
+const CHANNEL_USERNAME = '@footballhighlights_rs';
 
 export default async (_request, context) => {
   const env = activeBotEnv(runtimeEnv(context));
@@ -25,14 +27,17 @@ export default async (_request, context) => {
   };
   try {
     const bot = await telegram('getMe', {});
-    const member = bot?.username?.toLowerCase() === NEXT_BOT_USERNAME
-      ? await telegram('getChatMember', {chat_id:CHANNEL,user_id:bot.id}) : null;
+    const chat = bot?.username?.toLowerCase() === NEXT_BOT_USERNAME
+      ? await telegram('getChat', {chat_id:CHANNEL_USERNAME}) : null;
+    const destination = chat?.type === 'channel' && Number.isSafeInteger(chat.id) ? chat.id : null;
+    const member = destination
+      ? await telegram('getChatMember', {chat_id:destination,user_id:bot.id}) : null;
     if (!member || member.status !== 'administrator' || member.can_post_messages !== true) {
       console.warn('channel_post_permission_missing');
       return json({error:'channel_post_permission_missing'},403);
     }
     const pool = await getPool();
-    const send = (channel,text,options)=>sendMessage(token,channel,text,options);
+    const send = (_channel,text,options)=>sendMessage(token,destination,text,options);
     const discoveryBudget = AbortSignal.timeout(12000);
     const boundedFetch = (url, options = {}) => fetch(url, {
       ...options, signal:options.signal ? AbortSignal.any([options.signal, discoveryBudget]) : discoveryBudget
@@ -46,8 +51,8 @@ export default async (_request, context) => {
     let navigation;
     try {
       navigation = await ensureChannelNavigation(pool,CHANNEL,member.can_edit_messages===true,send,
-        messageId=>telegram('pinChatMessage',{chat_id:CHANNEL,message_id:messageId,disable_notification:true}),
-        (messageId,text,options)=>telegram('editMessageText',{chat_id:CHANNEL,message_id:messageId,text,...options}));
+        messageId=>telegram('pinChatMessage',{chat_id:destination,message_id:messageId,disable_notification:true}),
+        (messageId,text,options)=>telegram('editMessageText',{chat_id:destination,message_id:messageId,text,...options}));
     } catch {
       navigation = 'failed';
     }
