@@ -10,7 +10,7 @@ export default async request => {
   const league = LEAGUES.find(league=>league.key===key);
   if (!league) return json({error:'unknown_league'},404);
   try {
-    const result = await fetchLeagueHighlights(league,15);
+    const result = await fetchLeagueHighlights(league,league.key==='uefa-national'?50:15);
     const highlights = result.highlights.map(video=>({...cardData(league,video),
       availabilityUnverified:!!video.availabilityUnverified}));
     return Response.json({highlights},{headers:{'cache-control':'public, max-age=60','netlify-cdn-cache-control':'public, s-maxage=120, stale-while-revalidate=300','netlify-vary':'query=league'}});

@@ -38,7 +38,7 @@ export default async (_request, context) => {
       ...options, signal:options.signal ? AbortSignal.any([options.signal, discoveryBudget]) : discoveryBudget
     });
     const results = await Promise.allSettled(LEAGUES.map(async league => {
-      const result = await fetchLeagueHighlights(league, 15, boundedFetch);
+      const result = await fetchLeagueHighlights(league, league.key==='uefa-national'?50:15, boundedFetch);
       return {league, videos:result.cached ? [] : result.highlights};
     }));
     const sources = results.filter(result=>result.status==='fulfilled').map(result=>result.value);
