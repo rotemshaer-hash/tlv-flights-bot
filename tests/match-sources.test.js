@@ -37,16 +37,9 @@ test('bundled font renders different text into different PNG pixels',()=>{
  const base={league:'LaLiga',source:'Official source',published:null};
  assert.notDeepEqual(renderCard({...base,title:'ALPHA 2 - 0 BETA'}),renderCard({...base,title:'GAMMA 1 - 1 DELTA'}));
 });
-test('national team discovery merges dated UEFA competitions and tolerates blocked alternatives',async()=>{
- const {LEAGUES}=await import('../lib/leagues.js');
- const calls=[];const result=await fetchLeagueHighlights(LEAGUES.find(l=>l.key==='uefa-national'),30,async url=>{
-  calls.push(url);if(!url.includes('www.uefa.com'))throw Error('blocked');
-  const section=url.includes('european-qualifiers')?'european-qualifiers':'uefanationsleague';
-  return new Response(`<article><time datetime="${new Date(Date.now()-1000).toISOString()}"></time><a href="/${section}/video/highlights/demo--portugal-2-1-denmark/">Highlights: Portugal 2-1 Denmark</a></article>`,{headers:{'content-type':'text/html'}});
- });assert.ok(calls.includes('https://www.uefa.com/european-qualifiers/'));
- assert.equal(result.highlights.filter(v=>v.title.includes('Portugal')).length,2);
- assert.ok(result.highlights.filter(v=>v.title.includes('Portugal')).every(v=>v.requiresRegistration));
- assert.equal(directUrl('uefa-national',path),null);
+test('registration-gated UEFA pages are not returned to viewers',async()=>{
+ const result=await fetchLeagueHighlights({key:'champions'},30,async()=>new Response(`<article><time datetime="${new Date(Date.now()-1000).toISOString()}"></time><a href="${path}">Highlights: Team A 2-1 Team B</a></article>`,{headers:{'content-type':'text/html'}}));
+ assert.equal(result.highlights.length,0);assert.equal(result.total,0);
 });
 test('FIFA feed excludes club highlights from national category',async()=>{
  const {LEAGUES}=await import('../lib/leagues.js');

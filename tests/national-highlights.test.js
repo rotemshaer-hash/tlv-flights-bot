@@ -21,7 +21,7 @@ test('open fixture replaces UEFA counterpart, rejects expired clips and preserve
  const second={...uefa,title:'Highlights: Armenia 1-1 Cyprus',url:'https://www.uefa.com/other'};
  assert.equal(fixtureKey(open),fixtureKey(uefa));
  const r=mergeNationalVideos([uefa,open,second,{...second,url:'old',published:'2026-10-01'}],30,now);
- assert.equal(r.highlights.length,2);assert.equal(r.highlights[0].url,url);
+ assert.equal(r.highlights.length,1);assert.equal(r.highlights[0].url,url);
  assert.equal(mergeNationalVideos([second],30,now+3*86400000).highlights.length,0);
 });
 test('federation list rejects youth, women, compilations and simulations',()=>{
@@ -41,8 +41,8 @@ test('parallel source failures retain open clips; all discovery stays allowliste
   if(new URL(u).hostname==='evil.test')assert.fail('untrusted discovery');
   throw Error('blocked');
  };
- const r=await fetchNationalHighlights(40,fetcher,parseMatchPage,now);
- assert.ok(r.highlights.some(v=>v.url===url&&!v.requiresRegistration));assert.equal(r.highlights.filter(v=>v.requiresRegistration).length,3);
+ const r=await fetchNationalHighlights(40,fetcher,parseMatchPage,now);assert.ok(r.highlights.every(v=>new URL(v.url).hostname!=='www.uefa.com'));
+ assert.ok(r.highlights.some(v=>v.url===url&&!v.requiresRegistration));assert.equal(r.highlights.filter(v=>v.requiresRegistration).length,0);
 });
 test('registration status survives API cards and Telegram captions',()=>{
  const video={title:'Highlights: Armenia 1-1 Cyprus',url:'https://www.uefa.com/uefanationsleague/video/highlights/demo/',requiresRegistration:true};
