@@ -13,7 +13,8 @@ export default async request => {
     const result = await fetchLeagueHighlights(league,league.key==='uefa-national'?50:15);
     const highlights = result.highlights.map(video=>({...cardData(league,video),
       availabilityUnverified:!!video.availabilityUnverified}));
-    return Response.json({highlights},{headers:{'cache-control':'public, max-age=60','netlify-cdn-cache-control':'public, s-maxage=120, stale-while-revalidate=300','netlify-vary':'query=league'}});
+    const diagnostic=new URL(request.url).searchParams.get('source_check')==='1';
+    return Response.json({highlights,...(diagnostic?{sourceHealth:result.sourceHealth}: {})},{headers:{'cache-control':'public, max-age=60','netlify-cdn-cache-control':'public, s-maxage=120, stale-while-revalidate=300','netlify-vary':'query=league|source_check'}});
   } catch {
     return json({error:'source_unavailable'},502);
   }
