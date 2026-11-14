@@ -26,12 +26,12 @@ async function selectLeague(league, button) {
     if (!response.ok) throw Error('source_unavailable');
     const {highlights} = await response.json();
     if (request.signal.aborted) return;
-    status.textContent = highlights.length ? '' : 'No highlights are currently available.';
+    status.textContent = highlights.length ? `${highlights.length} highlights available · Published within the last 48 hours. Coverage may be incomplete.` : 'No highlights are currently available.';
     for (const video of highlights) {
       const article = append(results,'article','');
       append(article,'h3',video.title).dir = 'auto';
       const date = Date.parse(video.matchDate || video.published);
-      append(article,'p',video.source + (Number.isFinite(date) ? ' · '+dateFormat.format(date) : '')).dir = 'auto';
+      append(article,'p',video.source + (Number.isFinite(date) ? ' · '+(video.matchDate ? 'Match date: ' : 'Published: ')+dateFormat.format(date) : '')).dir = 'auto';
       if (video.availabilityUnverified) append(article,'p','Playback availability in Israel has not been verified.');
       if (video.requiresRegistration) append(article,'p','UEFA account required · Free registration');
       const link = append(article,'a',video.requiresRegistration?'▶ Watch on UEFA · Sign up':'▶ Watch highlights');
