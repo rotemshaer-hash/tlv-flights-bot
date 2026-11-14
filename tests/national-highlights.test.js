@@ -79,6 +79,7 @@ test('Walla metadata requires a fresh national recap and an exact trusted public
  const v={'@type':'VideoObject',name:'תקציר: סרביה - גרמניה 3:1',uploadDate:'2026-11-13T21:30:00Z',contentUrl:'https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8'};
  const page=x=>'<script type="application/ld+json">'+JSON.stringify({'@graph':[{video:x}]})+'</script>';
  const [match]=parseWallaRecaps(page(v),url,date);assert.equal(match.title,'Serbia 1-3 Germany | Highlights');assert.equal(match.publicationKey,'national:walla:12345');
+ assert.equal(parseWallaRecaps('<h1>לקראת המשחק: סרביה - גרמניה</h1>'+page(v),url,date).length,0);
  for(const bad of [{...v,contentUrl:v.contentUrl.replace('walla.cloud','evil.test')},{...v,uploadDate:'2026-10-01'},{...v,name:'תקציר: באיירן מינכן - דורטמונד 1:2'}])assert.equal(parseWallaRecaps(page(bad),url,date).length,0);
  assert.equal(parseWallaRecaps(page(v),'https://evil.test/item/9991111',date).length,0);
  const index='<a href="https://evil.test/item/11">הולנד יוון 0:7</a><a href="/item/9991111">תקציר סרביה גרמניה 3:1</a>';
@@ -88,13 +89,15 @@ test('Walla discovery follows new index entries automatically and checks actual 
  const date=Date.parse('2026-11-14T18:30:00Z'),url='https://sports.walla.co.il/item/9991111';
  const player='https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8';
  const page='<script type="application/ld+json">'+JSON.stringify({video:{'@type':'VideoObject',name:'תקציר: הולנד - יוון 0:7',uploadDate:'2026-11-13T20:40:00Z',contentUrl:player}})+'</script>';
- const run=async playlist=>fetchNationalHighlights(50,async u=>{
-  if(u==='https://sports.walla.co.il/category/316')return new Response('<a href="/item/9991111">הולנד יוון 0:7 ליגת האומות</a>',{headers:{'content-type':'text/html'}});
+ const run=async(playlist,rss=false)=>fetchNationalHighlights(50,async u=>{
+  if(u==='https://rss.walla.co.il/feed/316'&&rss)return new Response('<rss><channel><item><title>הולנד יוון 0:7 ליגת האומות</title><link>'+url+'</link></item></channel></rss>',{headers:{'content-type':'text/xml'}});
+  if(u==='https://sports.walla.co.il/category/316'){assert.ok(!rss,'lightweight feed should avoid fetching the category page');return new Response('<a href="/item/9991111">הולנד יוון 0:7 ליגת האומות</a>',{headers:{'content-type':'text/html'}});}
   if(u===url)return new Response(page,{headers:{'content-type':'text/html'}});
   if(u===player)return new Response(playlist);
   throw Error('other source unavailable');
  },parseMatchPage,date);
  assert.ok((await run('#EXTM3U\n#EXTINF:10,\nindex0.ts')).highlights.some(v=>v.title==='Netherlands 7-0 Greece | Highlights'));
+ const fed=await run('#EXTM3U\n#EXTINF:10,\nindex0.ts',true);assert.ok(fed.highlights.some(v=>v.url===url));assert.ok(fed.sourceHealth.some(v=>v.source==='walla'&&v.index==='rss'));
  assert.ok(!(await run('<html>Sign in</html>')).highlights.some(v=>v.url===url));
 });
 test('UEFA dates come from timeago metadata instead of disappearing',()=>{
