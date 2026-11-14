@@ -24,6 +24,11 @@ test('channel skips its initial archive and posts each new verified URL once', a
     assert.equal((await seed([original,fresh])).sent,0);
     assert.equal(sent[0][2].reply_markup.inline_keyboard[0][0].url, fresh.url);
     assert.match(sent[0][1], /#SerieA$/);
+    const embedded={...fresh,url:'https://sports.walla.co.il/item/12345',publicationKey:'national:walla:98765'};
+    assert.equal((await run([embedded])).sent,1);
+    assert.equal((await run([{...embedded,url:'https://sports.walla.co.il/item/67890'}])).sent,0);
+    // A recap sent before stable keys were introduced is not posted again.
+    assert.equal((await run([{...fresh,publicationKey:'national:walla:legacy'}])).sent,0);
   } finally {
     await db.close();
   }

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {channelCandidates,isSeniorRecap,parseBroadcasterVideo,mergeNationalVideos,fetchNationalHighlights,fixtureKey} from '../lib/national-highlights.js';
+import {channelCandidates,isSeniorRecap,parseBroadcasterVideo,mergeNationalVideos,fetchNationalHighlights,fixtureKey,parseWallaRecaps,wallaCandidates} from '../lib/national-highlights.js';
 import {parseMatchPage} from '../lib/match-sources.js';
 import {cardData,matchMessage} from '../lib/match-card.js';
 const now=Date.parse('2026-11-13T08:00:00Z');
@@ -62,7 +62,7 @@ test('reviewed editorial recap admits only its exact video and never crawls its 
  assert.ok(!(await run({...player,videoDetails:{...player.videoDetails,title:'Italy 3-1 France | Highlights'}})).highlights.some(v=>v.id==='M9QfF9LG_NM'));
 });
 test('datacenter bot challenge uses a bounded verified cache, never ordinary login or a regional block',async()=>{
- const checked=Date.parse('2026-11-13T14:00:00Z');
+ const checked=Date.parse('2026-11-14T18:30:00Z');
  const challenge={playabilityStatus:{status:'LOGIN_REQUIRED',reason:"Sign in to confirm you’re not a bot"}};
  const run=async(p,date=checked)=>fetchNationalHighlights(50,async url=>{
   if(url.includes('watch?v=x-L0LGxbMIo'))return new Response('var ytInitialPlayerResponse = '+JSON.stringify(p)+';',{headers:{'content-type':'text/html'}});
@@ -73,6 +73,29 @@ test('datacenter bot challenge uses a bounded verified cache, never ordinary log
  const blocked={...challenge,videoDetails:{videoId:'x-L0LGxbMIo'},microformat:{playerMicroformatRenderer:{availableCountries:['TR']}}};
  assert.ok(!(await run(blocked)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
  assert.ok(!(await run(challenge,checked+86400000)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
+});
+test('Walla metadata requires a fresh national recap and an exact trusted public player',()=>{
+ const date=Date.parse('2026-11-14T18:30:00Z'),url='https://sports.walla.co.il/item/9991111';
+ const v={'@type':'VideoObject',name:'תקציר: סרביה - גרמניה 3:1',uploadDate:'2026-11-13T21:30:00Z',contentUrl:'https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8'};
+ const page=x=>'<script type="application/ld+json">'+JSON.stringify({'@graph':[{video:x}]})+'</script>';
+ const [match]=parseWallaRecaps(page(v),url,date);assert.equal(match.title,'Serbia 1-3 Germany | Highlights');assert.equal(match.publicationKey,'national:walla:12345');
+ for(const bad of [{...v,contentUrl:v.contentUrl.replace('walla.cloud','evil.test')},{...v,uploadDate:'2026-10-01'},{...v,name:'תקציר: באיירן מינכן - דורטמונד 1:2'}])assert.equal(parseWallaRecaps(page(bad),url,date).length,0);
+ assert.equal(parseWallaRecaps(page(v),'https://evil.test/item/9991111',date).length,0);
+ const index='<a href="https://evil.test/item/11">הולנד יוון 0:7</a><a href="/item/9991111">תקציר סרביה גרמניה 3:1</a>';
+ assert.deepEqual(wallaCandidates(index),[url]);
+});
+test('Walla discovery follows new index entries automatically and checks actual playlist access',async()=>{
+ const date=Date.parse('2026-11-14T18:30:00Z'),url='https://sports.walla.co.il/item/9991111';
+ const player='https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8';
+ const page='<script type="application/ld+json">'+JSON.stringify({video:{'@type':'VideoObject',name:'תקציר: הולנד - יוון 0:7',uploadDate:'2026-11-13T20:40:00Z',contentUrl:player}})+'</script>';
+ const run=async playlist=>fetchNationalHighlights(50,async u=>{
+  if(u==='https://sports.walla.co.il/category/316')return new Response('<a href="/item/9991111">הולנד יוון 0:7 ליגת האומות</a>',{headers:{'content-type':'text/html'}});
+  if(u===url)return new Response(page,{headers:{'content-type':'text/html'}});
+  if(u===player)return new Response(playlist);
+  throw Error('other source unavailable');
+ },parseMatchPage,date);
+ assert.ok((await run('#EXTM3U\n#EXTINF:10,\nindex0.ts')).highlights.some(v=>v.title==='Netherlands 7-0 Greece | Highlights'));
+ assert.ok(!(await run('<html>Sign in</html>')).highlights.some(v=>v.url===url));
 });
 test('UEFA dates come from timeago metadata instead of disappearing',()=>{
  const r=parseMatchPage('uefa-national',`<div class="js-video-item"><a href="/uefanationsleague/video/highlights/demo--armenia-cyprus/" title="Highlights: Armenia 1-1 Cyprus"><span data-plugin="timeago" data-options='{ "targetDate":"2026-11-12T23:12:29Z" }'></span></a></div>`);
