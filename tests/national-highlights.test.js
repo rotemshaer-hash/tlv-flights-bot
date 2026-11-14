@@ -80,6 +80,8 @@ test('Walla metadata requires a fresh national recap and an exact trusted public
  const v={'@type':'VideoObject',name:'תקציר: סרביה - גרמניה 3:1',uploadDate:'2026-11-13T21:30:00Z',contentUrl:'https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8'};
  const page=x=>'<script type="application/ld+json">'+JSON.stringify({'@graph':[{video:x}]})+'</script>';
  const [match]=parseWallaRecaps(page(v),url,date);assert.equal(match.title,'Serbia 1-3 Germany | Highlights');assert.equal(match.publicationKey,'national:walla:12345');
+ const israel=parseWallaRecaps(page({...v,name:'תקציר ליגת האומות: נבחרת קוסובו - נבחרת ישראל 0:0'}),url,date);
+ assert.equal(israel[0].title,'Kosovo 0-0 Israel | Highlights');assert.equal(israel[0].source,'Walla Sport');
  assert.equal(parseWallaRecaps('<h1>לקראת המשחק: סרביה - גרמניה</h1>'+page(v),url,date).length,0);
  for(const bad of [{...v,contentUrl:v.contentUrl.replace('walla.cloud','evil.test')},{...v,uploadDate:'2026-10-01'},{...v,name:'תקציר: באיירן מינכן - דורטמונד 1:2'}])assert.equal(parseWallaRecaps(page(bad),url,date).length,0);
  assert.equal(parseWallaRecaps(page(v),'https://evil.test/item/9991111',date).length,0);
