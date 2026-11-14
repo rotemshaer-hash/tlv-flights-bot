@@ -69,6 +69,7 @@ test('datacenter bot challenge uses a bounded verified cache, never ordinary log
   throw Error('unavailable');
  },parseMatchPage,date);
  assert.ok((await run(challenge)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
+ assert.equal((await run(challenge)).highlights.find(v=>v.id==='x-L0LGxbMIo').matchDate,'2026-11-12');
  assert.ok(!(await run({playabilityStatus:{status:'LOGIN_REQUIRED',reason:'Sign in to confirm your age'}})).highlights.some(v=>v.id==='x-L0LGxbMIo'));
  const blocked={...challenge,videoDetails:{videoId:'x-L0LGxbMIo'},microformat:{playerMicroformatRenderer:{availableCountries:['TR']}}};
  assert.ok(!(await run(blocked)).highlights.some(v=>v.id==='x-L0LGxbMIo'));
