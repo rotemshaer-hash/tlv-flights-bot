@@ -47,3 +47,14 @@ test('federation-language fixtures share keys and reject youth and women recaps'
   for(const title of ['Samenvatting Nederland - Duitsland','Sažetak Hrvatska - Česko','Højdepunkter Danmark - Norge'])assert.ok(isSeniorRecap(title));
   for(const title of ['Frauen Deutschland - Schweiz Highlights','Damer Sverige - Norge Highlights','U21 Samenvatting Nederland - Duitsland'])assert.equal(isSeniorRecap(title),false);
 });
+
+test('Swedish P18 and F19 age-group highlights never enter senior coverage',()=>{
+  assert.equal(isSeniorRecap('Highlights P18/08 | Sverige-Portugal 1-0'),false);
+  assert.equal(isSeniorRecap('Highlights F19 | Sverige-Portugal 1-0'),false);
+  assert.equal(isSeniorRecap('Highlights | Sverige-Portugal 1-0'),true);
+});
+
+test('known October archive embedded in a November news article is not fresh coverage',()=>{
+ const video={'@type':'VideoObject',name:'תקציר: איסלנד - בולגריה 0:3',uploadDate:'2026-11-17T07:57:00Z',contentUrl:'https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8'};
+ assert.deepEqual(parseWallaRecaps('<script type="application/ld+json">'+JSON.stringify({video})+'</script>','https://sports.walla.co.il/item/3876587',Date.parse('2026-11-17T21:00:00Z')),[]);
+});

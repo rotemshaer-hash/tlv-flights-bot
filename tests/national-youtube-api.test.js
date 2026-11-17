@@ -117,3 +117,36 @@ test('a wholly old page ends pagination without labeling normal window completio
  },now,h=>health=h);
  assert.equal(pages,1);assert.equal(health.status,'ok');
 });
+
+test('diagnostics explain candidate rejection without exposing credentials or raw API errors',async()=>{
+ const changes={
+  openvideo01:()=>{},
+  blocked0001:v=>v.contentDetails.regionRestriction={blocked:['IL']},
+  private0001:v=>v.status.privacyStatus='private',
+  agevideo001:v=>v.contentDetails.contentRating={ytRating:'ytAgeRestricted'},
+  livevideo01:v=>v.snippet.liveBroadcastContent='live',
+  wrongchan01:v=>v.snippet.channelId='untrusted',
+  oldvideo001:v=>v.snippet.publishedAt='2026-10-01',
+  notrecap001:v=>v.snippet.title='Post match interview',
+  unready0001:v=>v.status.uploadStatus='uploaded',
+  missing0001:()=>{},
+ };
+ const ids=Object.keys(changes);let health;
+ const result=await fetchNationalYoutubeApi([{id:owner,name:'Team'}],[],'never-expose-key',(title)=>title.includes('Highlights'),async url=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/channels'))return json([{id:owner,contentDetails:{relatedPlaylists:{uploads:'UUuploads'}}}]);
+  if(u.pathname.endsWith('/playlistItems'))return json(ids.map(videoId=>({snippet:{title:'Public Highlights'},contentDetails:{videoId,videoPublishedAt:'2026-11-14T12:00:00Z'}})));
+  return json(ids.filter(id=>id!=='missing0001').map(id=>{const v=publicVideo(id);changes[id](v);return v;}));
+ },now,h=>health=h);
+ assert.deepEqual(result.map(v=>v.id),['openvideo01']);assert.equal(health.candidates,10);
+ assert.deepEqual(Object.fromEntries(health.rejected.map(v=>[v.id,v.reason])),{
+  blocked0001:'region-blocked',private0001:'private',agevideo001:'age-restricted',livevideo01:'live',wrongchan01:'mismatch',oldvideo001:'stale',notrecap001:'not-recap',unready0001:'unavailable',missing0001:'unavailable',
+ });
+ assert.ok(health.rejected.every(v=>v.title==='Public Highlights'));
+ assert.ok(!JSON.stringify(health).includes('never-expose-key'));
+ let failureHealth;
+ await fetchNationalYoutubeApi([{id:owner,name:'Team',reviewedOnly:true}],[{videoId:'openvideo01',channelId:owner,title:'Public Highlights',published:'2026-11-14T12:00:00Z'}],'never-expose-key',()=>true,async()=>{throw Error('API rejected never-expose-key raw detail');},now,h=>failureHealth=h);
+ assert.deepEqual(failureHealth.rejected,[{id:'openvideo01',title:'Public Highlights',reason:'validation-unavailable'}]);
+ assert.ok(!JSON.stringify(failureHealth).includes('never-expose-key'));
+ assert.ok(!JSON.stringify(failureHealth).includes('raw detail'));
+});
