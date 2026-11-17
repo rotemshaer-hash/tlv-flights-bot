@@ -26,3 +26,24 @@ test('Walla accepts real Hebrew recaps for previously unrecognized national team
   assert.ok(isSeniorRecap('Zostrih Slovensko - Faerské ostrovy'));
   assert.equal(isSeniorRecap('U19 Povzetek tekme: Slovenija - Švica'),false);
 });
+
+test('discovery retains a recap beyond the old eight-article cutoff',async()=>{
+  const {wallaCandidates}=await import('../lib/national-highlights.js');
+  const items=Array.from({length:15},(_,i)=>`<item><title>${i===14?'לא שקט בנבחרת צרפת':'גרמניה הולנד 0:5'}</title><link>https://sports.walla.co.il/item/${9000000+i}</link></item>`).join('');
+  assert.ok(wallaCandidates(`<rss><channel>${items}</channel></rss>`).includes('https://sports.walla.co.il/item/9000014'));
+});
+
+test('federation-language fixtures share keys and reject youth and women recaps',()=>{
+  for(const [local,english] of [
+    ['Deutschland - Niederlande','Germany - Netherlands'],
+    ['Schweiz - Schottland','Switzerland - Scotland'],
+    ['Hrvatska - Česko','Croatia - Czechia'],
+    ['Latvija - Armēnija','Latvia - Armenia'],
+    ['Беларусь - Албания','Belarus - Albania'],
+    ['Severna Makedonija - Slovenija','North Macedonia - Slovenia'],
+    ['Sverige - Bosna i Hercegovina','Sweden - Bosnia and Herzegovina'],
+    ['Ireland - Austria','Republic of Ireland - Austria'],
+  ])assert.equal(fixtureKey({title:local}),fixtureKey({title:english}),local);
+  for(const title of ['Samenvatting Nederland - Duitsland','Sažetak Hrvatska - Česko','Højdepunkter Danmark - Norge'])assert.ok(isSeniorRecap(title));
+  for(const title of ['Frauen Deutschland - Schweiz Highlights','Damer Sverige - Norge Highlights','U21 Samenvatting Nederland - Duitsland'])assert.equal(isSeniorRecap(title),false);
+});

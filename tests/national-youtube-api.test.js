@@ -33,16 +33,87 @@ test('API never crawls reviewed-only publishers or admits another video from the
  },now);
  assert.deepEqual(result.map(v=>v.id),[video.id]);
 });
-test('successful API regional denial cannot fall back to a reviewed bot-challenge snapshot',async()=>{
+for(const missingChannels of [false,true])test(`${missingChannels?'partial':'complete'} API regional denial cannot fall back to a reviewed bot-challenge snapshot`,async()=>{
+ let scraped=false;
  const result=await fetchNationalHighlights(50,async url=>{
   const u=new URL(url);
   if(u.hostname==='www.googleapis.com'){
-   if(u.pathname.endsWith('/channels'))return json([]);
+   if(u.pathname.endsWith('/channels'))return json(missingChannels?[]:u.searchParams.get('id').split(',').map(id=>({id,contentDetails:{relatedPlaylists:{uploads:'UU'+id}}})));
+   if(u.pathname.endsWith('/playlistItems'))return json([]);
    const v=publicVideo('x-L0LGxbMIo');v.snippet.channelId='UCVoNfzLtczc_TV8-xKjcmKg';v.contentDetails.regionRestriction={blocked:['IL']};return json([v]);
   }
-  if(u.hostname==='www.youtube.com')assert.fail('successful API must not recheck through scraper');
+  if(u.hostname==='www.youtube.com')scraped=true;
   throw Error('other source unavailable');
  },null,now,'test');
+ assert.equal(scraped,false,'API results must not be retried through scraper snapshots');
  assert.ok(!result.highlights.some(v=>v.id==='x-L0LGxbMIo'));
- assert.ok(result.sourceHealth.some(v=>v.source==='youtube-data-api'&&v.status==='ok'));
+ const health=result.sourceHealth.find(v=>v.source==='youtube-data-api');
+ assert.equal(health.status,missingChannels?'partial':'ok');
+ assert.equal(health.failedChannels.length>0,missingChannels);
+});
+
+test('discovery follows recent upload pages and keeps earlier candidates when a later page fails',async()=>{
+ let pages=0,health;
+ const result=await fetchNationalYoutubeApi([{id:owner,name:'Team'}],[],'test',()=>true,async url=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/channels'))return json([{id:owner,contentDetails:{relatedPlaylists:{uploads:'UUuploads'}}}]);
+  if(u.pathname.endsWith('/playlistItems')){
+   pages++;
+   if(pages===3)return new Response('',{status:503});
+   const id=pages===1?'openvideo01':'openvideo02';
+   return Response.json({items:[{snippet:{title:'Highlights'},contentDetails:{videoId:id,videoPublishedAt:'2026-11-14T12:00:00Z'}}],nextPageToken:'page'+pages});
+  }
+  return json(u.searchParams.get('id').split(',').map(publicVideo));
+ },now,h=>health=h);
+ assert.deepEqual(result.map(v=>v.id),['openvideo01','openvideo02']);
+ assert.equal(pages,3);assert.equal(health.status,'partial');assert.deepEqual(health.failedChannels,[owner]);
+});
+
+test('discovery bounds pagination and reports truncation without discarding verified videos',async()=>{
+ let pages=0,health;
+ const result=await fetchNationalYoutubeApi([{id:owner,name:'Team'}],[],'test',()=>true,async url=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/channels'))return json([{id:owner,contentDetails:{relatedPlaylists:{uploads:'UUuploads'}}}]);
+  if(u.pathname.endsWith('/playlistItems')){
+   pages++;return Response.json({items:[{snippet:{title:'Highlights'},contentDetails:{videoId:'openvideo01',videoPublishedAt:'2026-11-14T12:00:00Z'}}],nextPageToken:'page'+pages});
+  }
+  return json([publicVideo('openvideo01')]);
+ },now,h=>health=h);
+ assert.equal(result.length,1);assert.equal(pages,3);assert.deepEqual(health.truncatedChannels,[owner]);assert.equal(health.status,'partial');
+});
+
+test('channel lookup batches above 50 and a failed batch does not erase another channel',async()=>{
+ const channels=Array.from({length:51},(_,i)=>({id:i?'UCchannel'+i:owner,name:'Team'}));let lookups=0,health;
+ const result=await fetchNationalYoutubeApi(channels,[],'test',()=>true,async url=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/channels')){
+   lookups++;const ids=u.searchParams.get('id').split(',');assert.ok(ids.length<=50);
+   if(ids.length===1)return new Response('',{status:503});
+   return json(ids.map(id=>({id,contentDetails:{relatedPlaylists:{uploads:'UU'+id}}})));
+  }
+  if(u.pathname.endsWith('/playlistItems'))return json(u.searchParams.get('playlistId')==='UU'+owner?[{snippet:{title:'Highlights'},contentDetails:{videoId:'openvideo01',videoPublishedAt:'2026-11-14T12:00:00Z'}}]:[]);
+  return json([publicVideo('openvideo01')]);
+ },now,h=>health=h);
+ assert.equal(lookups,2);assert.equal(result.length,1);assert.deepEqual(health.failedChannels,['UCchannel50']);assert.equal(health.status,'partial');
+});
+
+test('a failed video detail batch preserves independently validated batches',async()=>{
+ const ids=Array.from({length:51},(_,i)=>String(i).padStart(11,'0'));let health;
+ const reviewed=ids.map(videoId=>({videoId,channelId:owner,published:'2026-11-14T12:00:00Z'}));
+ const result=await fetchNationalYoutubeApi([{id:owner,name:'Team',reviewedOnly:true}],reviewed,'test',()=>true,async url=>{
+  const batch=new URL(url).searchParams.get('id').split(',');
+  return batch.length===1?new Response('',{status:503}):json(batch.map(publicVideo));
+ },now,h=>health=h);
+ assert.equal(result.length,50);assert.equal(health.failedVideoBatches,1);assert.equal(health.status,'partial');
+});
+
+test('a wholly old page ends pagination without labeling normal window completion partial',async()=>{
+ let pages=0,health;
+ await fetchNationalYoutubeApi([{id:owner,name:'Team'}],[],'test',()=>true,async url=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/channels'))return json([{id:owner,contentDetails:{relatedPlaylists:{uploads:'UUuploads'}}}]);
+  assert.ok(u.pathname.endsWith('/playlistItems'));pages++;
+  return Response.json({items:[{snippet:{title:'Highlights'},contentDetails:{videoId:'openvideo01',videoPublishedAt:'2026-10-14T12:00:00Z'}}],nextPageToken:'oldpage'});
+ },now,h=>health=h);
+ assert.equal(pages,1);assert.equal(health.status,'ok');
 });
