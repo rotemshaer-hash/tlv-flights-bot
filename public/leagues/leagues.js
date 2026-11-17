@@ -22,11 +22,11 @@ async function selectLeague(league, button) {
   results.replaceChildren();
   status.textContent = 'Loading highlights…';
   try {
-    const response = await fetch(endpoint+'?league='+encodeURIComponent(league.key),{signal:request.signal});
+    const response = await fetch(endpoint+'?league='+encodeURIComponent(league.key),{signal:AbortSignal.any([request.signal,AbortSignal.timeout(35000)])});
     if (!response.ok) throw Error('source_unavailable');
     const {highlights} = await response.json();
     if (request.signal.aborted) return;
-    status.textContent = highlights.length ? `${highlights.length} highlights available · Published within the last 48 hours. Coverage may be incomplete.` : 'No highlights are currently available.';
+    status.textContent = highlights.length ? `${highlights.length} highlights available${league.key==='uefa-national'?' · Published within the last 48 hours':''}. Coverage may be incomplete.` : 'No highlights are currently available.';
     for (const video of highlights) {
       const article = append(results,'article','');
       append(article,'h3',video.title).dir = 'auto';
@@ -45,7 +45,7 @@ async function selectLeague(league, button) {
 }
 
 try {
-  const response = await fetch(endpoint);
+  const response = await fetch(endpoint,{signal:AbortSignal.timeout(15000)});
   if (!response.ok) throw Error('league_list_unavailable');
   const data = await response.json();
   for (const league of data.leagues) {
@@ -58,3 +58,4 @@ try {
 } catch {
   status.textContent = 'Could not load the leagues. Refresh and try again.';
 }
+
