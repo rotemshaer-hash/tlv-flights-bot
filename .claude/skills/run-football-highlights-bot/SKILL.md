@@ -80,17 +80,18 @@ node .claude/skills/run-football-highlights-bot/driver.mjs remote-webhook "אי�
 npm test
 ```
 
-15 tests pass (`tests/youtube.test.js`, `tests/leagues.test.js`).
+Runs every file in `tests/`; all should pass.
 
 ## Deploy
 
-The Netlify site (id `21dfadae-e6a8-4e8c-bc45-da7eff549d82`) is **not**
-auto-deployed by a `git push`. Deploy by calling the Netlify MCP tool
-`netlify-deploy-services-updater` with `{"operation":"deploy-site","params":{"siteId":"21dfadae-e6a8-4e8c-bc45-da7eff549d82"}}`.
-It returns a one-time `npx -y @netlify/mcp@latest --site-id … --proxy-path "<token>"`
-command. Run that from the repo root. It uploads the **working directory**,
-committed or not, and prints `Deploy is ready!` when done. Then run
-`remote-status` to confirm production.
+The Netlify site (id `21dfadae-e6a8-4e8c-bc45-da7eff549d82`) builds and
+publishes to **production on every push to `work/football-public-v2-20261108`**
+(build runs `npm ci && npm test`; pending migrations in
+`netlify/database/migrations/` are applied before publish). So a push is a
+production deploy: run the tests first. Watch it with the Netlify MCP tool
+`netlify-open-deployments` (state `ready`, `error`, or `skipped` — a deploy
+is skipped when the account's credit usage is exceeded, and is not retried
+automatically). Then run `remote-status` to confirm production.
 
 ## Gotchas
 
