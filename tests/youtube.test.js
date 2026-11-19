@@ -122,3 +122,42 @@ test("feed retries the alternate YouTube hostname after an upstream failure", as
   assert.equal(new URL(urls[1]).hostname, "youtube.com");
   assert.equal(result.highlights[0].videoId, "abc123");
 });
+
+// The channel posted no highlight-worded video in its 15 most recent
+// uploads (all shorts/previews), but one is sitting further back in the
+// "Videos" grid. This is the real shape of several league channels today.
+const NO_HIGHLIGHT_FEED = `<feed>
+ <entry><yt:videoId>short1</yt:videoId><title>Amazing skills #shorts</title><published>2026-11-10T10:00:00+00:00</published></entry>
+ <entry><yt:videoId>press1</yt:videoId><title>Press conference ahead of matchday 12</title><published>2026-11-09T10:00:00+00:00</published></entry>
+</feed>`;
+const VIDEOS_PAGE = `<html><script>var ytInitialData = {"a":{"videoRenderer":{"videoId":"deephigh001","title":{"runs":[{"text":"Real Madrid 2-1 Sevilla | Highlights | LaLiga"}]}}},"b":{"videoRenderer":{"videoId":"deepshort01","title":{"runs":[{"text":"Top skills #shorts"}]}}}};</script></html>`;
+
+test("fetchHighlights falls back to the channel's videos page when the feed has no highlights", async () => {
+  const urls = [];
+  const result = await fetchHighlights("UCtest", 5, async (url) => {
+    urls.push(url);
+    return { ok: true, text: async () => (url.includes("/videos?") ? VIDEOS_PAGE : NO_HIGHLIGHT_FEED) };
+  });
+  assert.equal(urls.length, 2);
+  assert.ok(urls[1].includes(`/channel/UCtest/videos`));
+  assert.deepEqual(result.highlights.map((h) => h.videoId), ["deephigh001"]);
+  assert.equal(result.deepened, true);
+});
+
+test("fetchHighlights does not fetch the videos page when the feed already has a highlight", async () => {
+  let calls = 0;
+  await fetchHighlights("UCtest", 5, async () => {
+    calls++;
+    return { ok: true, text: async () => FEED };
+  });
+  assert.equal(calls, 1);
+});
+
+test("fetchHighlights stays empty, without throwing, when the videos page fallback also fails", async () => {
+  const result = await fetchHighlights("UCtest", 5, async (url) => {
+    if (url.includes("/videos?")) throw new Error("network down");
+    return { ok: true, text: async () => NO_HIGHLIGHT_FEED };
+  });
+  assert.deepEqual(result.highlights, []);
+  assert.equal(result.deepened, undefined);
+});
