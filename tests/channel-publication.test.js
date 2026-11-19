@@ -68,3 +68,23 @@ test('navigation posts once and can be pinned after permissions are granted', as
     await db.close();
   }
 });
+
+test('only the first run in a 15-minute slot proceeds, and a failed run gives its slot back', async () => {
+  const { claimRun, releaseRun } = await import('../lib/channel-publication.js');
+  const db = new PGlite();
+  try {
+    await db.exec(await readFile(new URL('../netlify/database/migrations/20261119200000_channel_runs.sql', import.meta.url), 'utf8'));
+    const pool = {query:db.query.bind(db)};
+    const start = Date.parse('2026-11-19T14:45:26Z');
+    const slot = await claimRun(pool, '@rsfootballhighlights', start);
+    assert.notEqual(slot, null);
+    // The scheduler's retries 15 and 30 seconds later land in the same slot.
+    assert.equal(await claimRun(pool, '@rsfootballhighlights', start + 15000), null);
+    assert.equal(await claimRun(pool, '@rsfootballhighlights', start + 30000), null);
+    assert.notEqual(await claimRun(pool, '@rsfootballhighlights', start + 15 * 60 * 1000), null);
+    await releaseRun(pool, '@rsfootballhighlights', slot);
+    assert.equal(await claimRun(pool, '@rsfootballhighlights', start + 15000), slot);
+  } finally {
+    await db.close();
+  }
+});
