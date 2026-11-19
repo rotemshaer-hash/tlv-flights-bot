@@ -98,3 +98,22 @@ test('Sport 1 VOD pages: one recap per match, no European games or single-goal c
  ].join(''),20);
  assert.deepEqual(pl.highlights.map(v=>v.url.split('/').at(-2)),['1991363','1985491','1981142']);
 });
+
+test('Sport 5 widget leagues keep recaps that scrolled off the three-item list',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');const {readFile}=await import('node:fs/promises');
+ const db=new PGlite();
+ try{
+  await db.exec(await readFile(new URL('../netlify/database/migrations/20261119230000_seen_videos.sql',import.meta.url),'utf8'));
+  const pool={query:db.query.bind(db)};
+  const page=ids=>async()=>new Response(ids.map(i=>`<a href="https://vod.sport5.co.il/?Vc=893&Vi=${i}">משחק ${i} 2:1</a>`).join(''),{headers:{'content-type':'text/html'}});
+  const ids=r=>r.highlights.map(v=>v.url.split('Vi=')[1]);
+  const t=Date.now();
+  assert.deepEqual(ids(await fetchLeagueHighlights({key:'champions'},15,page([3,2,1]),{pool,now:t})),['3','2','1']);
+  assert.deepEqual(ids(await fetchLeagueHighlights({key:'champions'},15,page([6,5,4]),{pool,now:t+60000})),['6','5','4','3','2','1']);
+  assert.deepEqual(ids(await fetchLeagueHighlights({key:'champions'},2,page([6,5,4]),{pool,now:t+120000})),['6','5']);
+  // Ten days on, the old round has aged out.
+  assert.deepEqual(ids(await fetchLeagueHighlights({key:'champions'},15,page([7]),{pool,now:t+11*864e5})),['7']);
+  // Other leagues and a missing table don't change today's behaviour.
+  assert.deepEqual(ids(await fetchLeagueHighlights({key:'israel-national'},15,page([9]),{pool:{query:async()=>{throw Error('no table')}}})),['9']);
+ }finally{await db.close();}
+});
