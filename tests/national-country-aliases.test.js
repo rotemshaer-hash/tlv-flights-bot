@@ -58,3 +58,9 @@ test('known October archive embedded in a November news article is not fresh cov
  const video={'@type':'VideoObject',name:'תקציר: איסלנד - בולגריה 0:3',uploadDate:'2026-11-17T07:57:00Z',contentUrl:'https://armageddon-media-proxy.walla.cloud/walla/destination/12345/hls/1280x720/index.m3u8'};
  assert.deepEqual(parseWallaRecaps('<script type="application/ld+json">'+JSON.stringify({video})+'</script>','https://sports.walla.co.il/item/3876587',Date.parse('2026-11-17T21:00:00Z')),[]);
 });
+
+test('additional federation recaps recognize Greek and Baltic fixtures',()=>{
+ for(const [local,english] of [['Ελλάδα - Σερβία','Greece - Serbia'],['Ísland - Lúxemborg','Iceland - Luxembourg'],['Lietuva - Lichtenšteinas','Lithuania - Liechtenstein'],['Eesti - Bulgaaria','Estonia - Bulgaria']])assert.equal(fixtureKey({title:local}),fixtureKey({title:english}),local);
+ for(const title of ['SKRÓT: POLSKA - SZWECJA','Lietuva Lichtenšteinas santrauka','Eesti Bulgaaria tipphetked','Ελλάδα Σερβία Στιγμιότυπα'])assert.ok(isSeniorRecap(title));
+ assert.equal(isSeniorRecap('SKRÓT KONFERENCJI Polska Szwecja'),false);
+});
