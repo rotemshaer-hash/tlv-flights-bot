@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey, videosPageHighlights, roundPlaylistId } from "../lib/youtube.js";
+import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey, videosPageHighlights, roundPlaylistIds } from "../lib/youtube.js";
 
 // Trimmed to the shape of a real YouTube channel Atom feed.
 const FEED = `<?xml version="1.0" encoding="UTF-8"?>
@@ -200,9 +200,9 @@ const PLAYLISTS_PAGE = `<script>var ytInitialData = {"items":[
  {"lockupViewModel":{"contentId":"PLSuR0_cfFOdQ","metadata":{"lockupMetadataViewModel":{"title":{"content":"RESÚMENES J12 | LALIGA EA SPORTS 2026/27"}}}}},
  {"lockupViewModel":{"contentId":"PLVmODk4KdGhw","metadata":{"lockupMetadataViewModel":{"title":{"content":"RESÚMENES J11 | LALIGA EA SPORTS 2026/27"}}}}}]};</script>`;
 
-test("roundPlaylistId picks the newest playlist matching the league's round pattern", () => {
-  assert.equal(roundPlaylistId(PLAYLISTS_PAGE, /^RESÚMENES J\d+ \| LALIGA/i), "PLSuR0_cfFOdQ");
-  assert.equal(roundPlaylistId(PLAYLISTS_PAGE, /^Matchday \d+/i), null);
+test("roundPlaylistIds picks the two newest playlists matching the league's round pattern", () => {
+  assert.deepEqual(roundPlaylistIds(PLAYLISTS_PAGE, /^RESÚMENES J\d+ \| LALIGA/i), ["PLSuR0_cfFOdQ", "PLVmODk4KdGhw"]);
+  assert.deepEqual(roundPlaylistIds(PLAYLISTS_PAGE, /^Matchday \d+/i), []);
 });
 
 test("fetchHighlights adds the round playlist's recaps to the channel feed, newest first", async () => {
@@ -226,4 +226,28 @@ test("a failed playlist lookup leaves the channel feed result unchanged", async 
     return { ok: true, text: async () => FEED };
   }, { roundPlaylist: /^RESÚMENES/i });
   assert.deepEqual(result.highlights.map((h) => h.videoId), ["abc123"]);
+});
+
+test("the Israeli league body's recap titles count as highlights", () => {
+  assert.equal(isHighlight("מחזור 13 | תקציר: מ.ס. קריית ים - מ.ס. אשדוד 0-4"), true);
+  assert.equal(isHighlight("מחזור 13 | השערים היפים"), false);
+});
+
+test("playlist-only leagues never read the channel feed or the videos grid", async () => {
+  const urls = [];
+  const playlist = `<feed><entry><yt:videoId>leumit00001</yt:videoId><title>מחזור 13 | תקציר: הפועל ראשל"צ - הפועל רעננה 2-1</title><published>2026-11-08T12:21:37+00:00</published></entry></feed>`;
+  const result = await fetchHighlights("UCtest", 5, async (url) => {
+    urls.push(url);
+    return { ok: true, text: async () => playlist };
+  }, { playlistId: "PLMPxbjaOI9v4", playlistOnly: true });
+  assert.deepEqual(urls, ["https://www.youtube.com/feeds/videos.xml?playlist_id=PLMPxbjaOI9v4"]);
+  assert.deepEqual(result.highlights.map((h) => h.videoId), ["leumit00001"]);
+  await assert.rejects(fetchHighlights("UCtest", 5, async () => ({ ok: false, status: 404 }), { playlistId: "PLx", playlistOnly: true }), /404/);
+});
+
+test("league exclusions apply before the limit so they can't crowd out wanted recaps", async () => {
+  const feed = `<feed>${[1, 2, 3].map((i) => `<entry><yt:videoId>reserve${i}</yt:videoId><title>BOCA ${i} - 0 RIVER I Resumen del partido I #TorneoProyección</title><published>2026-11-14T0${i}:00:00+00:00</published></entry>`).join("")}
+   <entry><yt:videoId>first00001</yt:videoId><title>UNIÓN 2 - 0 VÉLEZ | Resumen del partido | #TorneoMercadoLibre</title><published>2026-11-07T00:00:00+00:00</published></entry></feed>`;
+  const result = await fetchHighlights("UCtest", 2, async () => ({ ok: true, text: async () => feed }), { exclude: /proyecci[oó]n/i });
+  assert.deepEqual(result.highlights.map((h) => h.videoId), ["first00001"]);
 });
