@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey } from "../lib/youtube.js";
+import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey, videosPageHighlights } from "../lib/youtube.js";
 
 // Trimmed to the shape of a real YouTube channel Atom feed.
 const FEED = `<?xml version="1.0" encoding="UTF-8"?>
@@ -130,10 +130,11 @@ const NO_HIGHLIGHT_FEED = `<feed>
  <entry><yt:videoId>short1</yt:videoId><title>Amazing skills #shorts</title><published>2026-11-10T10:00:00+00:00</published></entry>
  <entry><yt:videoId>press1</yt:videoId><title>Press conference ahead of matchday 12</title><published>2026-11-09T10:00:00+00:00</published></entry>
 </feed>`;
-const VIDEOS_PAGE = `<html><script>var ytInitialData = {"a":{"videoRenderer":{"videoId":"deephigh001","title":{"runs":[{"text":"Real Madrid 2-1 Sevilla | Highlights | LaLiga"}]}}},"b":{"videoRenderer":{"videoId":"deepshort01","title":{"runs":[{"text":"Top skills #shorts"}]}}}};</script></html>`;
+const VIDEOS_PAGE = `<html><script>var ytInitialData = {"a":{"videoRenderer":{"videoId":"deephigh001","title":{"runs":[{"text":"Real Madrid 2-1 Sevilla | Highlights | LaLiga"}]},"publishedTimeText":{"simpleText":"5 hours ago"}}},"b":{"videoRenderer":{"videoId":"deepshort01","title":{"runs":[{"text":"Top skills #shorts"}]},"publishedTimeText":{"simpleText":"1 hour ago"}}},"c":{"videoRenderer":{"videoId":"deepnodate1","title":{"runs":[{"text":"Getafe 0-0 Alaves | Highlights | LaLiga"}]}}}};</script></html>`;
 
 test("fetchHighlights falls back to the channel's videos page when the feed has no highlights", async () => {
   const urls = [];
+  const before = Date.now();
   const result = await fetchHighlights("UCtest", 5, async (url) => {
     urls.push(url);
     return { ok: true, text: async () => (url.includes("/videos?") ? VIDEOS_PAGE : NO_HIGHLIGHT_FEED) };
@@ -141,7 +142,25 @@ test("fetchHighlights falls back to the channel's videos page when the feed has 
   assert.equal(urls.length, 2);
   assert.ok(urls[1].includes(`/channel/UCtest/videos`));
   assert.deepEqual(result.highlights.map((h) => h.videoId), ["deephigh001"]);
+  const age = before - Date.parse(result.highlights[0].published);
+  assert.ok(age >= 5 * 36e5 - 1000 && age <= 5 * 36e5 + 1000);
   assert.equal(result.deepened, true);
+});
+
+test("videosPageHighlights converts lockup ages and leaves out undated or streamed entries", () => {
+  const now = Date.parse("2026-11-19T12:00:00Z");
+  const lockup = (id, title, label) => ({lockupViewModel:{contentId:id,metadata:{lockupMetadataViewModel:{title:{content:title},metadata:{contentMetadataViewModel:{metadataRows:[{metadataParts:[{text:{content:"1K"}},{accessibilityLabel:label}]}]}}}}}});
+  const data = {items:[
+    lockup("lockday0001", "A - B | Highlights", "1 day ago"),
+    lockup("lockweek001", "C - D | Highlights", "2 weeks ago"),
+    lockup("lockstream1", "E - F | Highlights", "Streamed 3 hours ago"),
+    {lockupViewModel:{contentId:"locknoage01",metadata:{lockupMetadataViewModel:{title:{content:"G - H | Highlights"}}}}},
+  ]};
+  const out = videosPageHighlights(`var ytInitialData = ${JSON.stringify(data)};`, now);
+  assert.deepEqual(out, [
+    {videoId:"lockday0001", title:"A - B | Highlights", published:"2026-11-18T12:00:00.000Z"},
+    {videoId:"lockweek001", title:"C - D | Highlights", published:"2026-11-05T12:00:00.000Z"},
+  ]);
 });
 
 test("fetchHighlights does not fetch the videos page when the feed already has a highlight", async () => {
