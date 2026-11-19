@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey, videosPageHighlights } from "../lib/youtube.js";
+import { parseFeed, isHighlight, decodeEntities, fetchHighlights, feedUrl, matchKey, videosPageHighlights, roundPlaylistId } from "../lib/youtube.js";
 
 // Trimmed to the shape of a real YouTube channel Atom feed.
 const FEED = `<?xml version="1.0" encoding="UTF-8"?>
@@ -179,4 +179,51 @@ test("fetchHighlights stays empty, without throwing, when the videos page fallba
   });
   assert.deepEqual(result.highlights, []);
   assert.equal(result.deepened, undefined);
+});
+
+// Real titles, 08.11.2026.
+test("Ligue 1 per-match recaps count as highlights; its goal and save reels don't", () => {
+  assert.equal(isHighlight("L’OM ENFONCE Lens et S’EMPARE de la 4e place | 10ème journée - Ligue 1 McDonald's 26/27"), true);
+  assert.equal(isHighlight("TOUS LES BUTS de la 10ème journée | Ligue 1 McDonald's 26/27"), false);
+  assert.equal(isHighlight("Le TOP ARRÊTS de la 10ème journée | Ligue 1 McDonald's 26/27"), false);
+});
+
+test("matchKey pairs Serie A's MAXI SINTESI upload with the plain one", () => {
+  assert.equal(
+    matchKey("MAXI SINTESI FROSINONE-SASSUOLO 4-2 | EXTENDED HIGHLIGHTS | SERIE A ENILIVE 2026/27"),
+    matchKey("FROSINONE-SASSUOLO 4-2 | EXTENDED HIGHLIGHTS | SERIE A 2026/27")
+  );
+});
+
+const PLAYLISTS_PAGE = `<script>var ytInitialData = {"items":[
+ {"lockupViewModel":{"contentId":"PLcfzmFFKo_tg","metadata":{"lockupMetadataViewModel":{"title":{"content":"BALONES DE ORO LALIGA"}}}}},
+ {"lockupViewModel":{"contentId":"PLSuR0_cfFOdQ","metadata":{"lockupMetadataViewModel":{"title":{"content":"RESÚMENES J12 | LALIGA EA SPORTS 2026/27"}}}}},
+ {"lockupViewModel":{"contentId":"PLVmODk4KdGhw","metadata":{"lockupMetadataViewModel":{"title":{"content":"RESÚMENES J11 | LALIGA EA SPORTS 2026/27"}}}}}]};</script>`;
+
+test("roundPlaylistId picks the newest playlist matching the league's round pattern", () => {
+  assert.equal(roundPlaylistId(PLAYLISTS_PAGE, /^RESÚMENES J\d+ \| LALIGA/i), "PLSuR0_cfFOdQ");
+  assert.equal(roundPlaylistId(PLAYLISTS_PAGE, /^Matchday \d+/i), null);
+});
+
+test("fetchHighlights adds the round playlist's recaps to the channel feed, newest first", async () => {
+  const round = `<feed><title>RESÚMENES J12</title>
+   <entry><yt:videoId>round000001</yt:videoId><title>VALENCIA CF 0 - 3 REAL MADRID | RESUMEN LALIGA EA SPORTS</title><published>2026-11-07T22:08:36+00:00</published></entry>
+   <entry><yt:videoId>round000002</yt:videoId><title>ATLÉTICO DE MADRID 1 - 2 FC BARCELONA | RESUMEN LALIGA EA SPORTS</title><published>2026-11-08T22:07:57+00:00</published></entry>
+  </feed>`;
+  const urls = [];
+  const result = await fetchHighlights("UCtest", 5, async (url) => {
+    urls.push(url);
+    const text = url.includes("/playlists?") ? PLAYLISTS_PAGE : url.includes("playlist_id=PLSuR0_cfFOdQ") ? round : FEED;
+    return { ok: true, text: async () => text };
+  }, { roundPlaylist: /^RESÚMENES J\d+ \| LALIGA/i });
+  assert.ok(urls.some((u) => u.endsWith("playlist_id=PLSuR0_cfFOdQ")));
+  assert.deepEqual(result.highlights.map((h) => h.videoId), ["round000002", "round000001", "abc123"]);
+});
+
+test("a failed playlist lookup leaves the channel feed result unchanged", async () => {
+  const result = await fetchHighlights("UCtest", 5, async (url) => {
+    if (url.includes("/playlists?")) throw new Error("blocked");
+    return { ok: true, text: async () => FEED };
+  }, { roundPlaylist: /^RESÚMENES/i });
+  assert.deepEqual(result.highlights.map((h) => h.videoId), ["abc123"]);
 });
