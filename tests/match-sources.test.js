@@ -78,3 +78,23 @@ test('Champions League comes from Sport 5 recaps and Ligat HaAl drops misfiled n
  <a href="/israeli-soccer/ligat-haal/video/1992787/"><h3>צפו: אלקוקין כבש בדקה ה-91 ונתן להפועל ת"א 0:1 דרמטי</h3></a>`,10);
  assert.deepEqual(il.highlights.map(v=>v.url),['https://sport1.maariv.co.il/israeli-soccer/ligat-haal/video/1992787/']);
 });
+
+// Real headlines from Sport 1's VOD pages, 19.11.2026.
+test('Sport 1 VOD pages: one recap per match, no European games or single-goal clips',()=>{
+ const a=(id,t,s='israeli-soccer/ligat-haal')=>`<a href="/${s}/video/${id}/"><h3>${t}</h3></a>`;
+ const il=parseMatchPage('israel',[
+  a(1991877,'צפו: בית"ר ירושלים המשיכה לאכזב עם 1:1 מול עירוני טבריה'),
+  a(1991564,'צפו: הפועל ירושלים ובני סכנין נפרדו ב-1:1 בטדי'),
+  a(1991556,'צפו: בית"ר ירושלים המאכזבת סיימה ב-1:1 עם עירוני טבריה'),
+  a(1990608,'צפו: יחזקאל מעלה את מכבי תל אביב ל-0:1 על מכבי פתח תקוה'),
+  a(1990374,'צפו בתקציר: הפועל באר שבע הפסידה 2:0 לאופי כרתים בליגה האירופית'),
+ ].join(''),20);
+ assert.deepEqual(il.highlights.map(v=>v.url.split('/').at(-2)),['1991877','1991564']);
+ const pl=parseMatchPage('england',[
+  a(1991363,'צפו: מרטין אודגור העניק לארסנל 0:1 קטן על האל ויציאה לפגרה מהפסגה','world-soccer/premier-league'),
+  a(1991327,'צפו: מרטין אודגור העניק לארסנל 0:1 קטן על האל','world-soccer/premier-league'),
+  a(1985491,'צפו: מנצ\'סטר יונייטד הפסידה 2:0 לצ\'לסי, שער יפה לרוג\'רס ופאלמר הוסיף','world-soccer/premier-league'),
+  a(1981142,'צפו: 90 דקות לענאן חלאילי, קריסטל פאלאס הפסידה 2:0 לניוקאסל','world-soccer/premier-league'),
+ ].join(''),20);
+ assert.deepEqual(pl.highlights.map(v=>v.url.split('/').at(-2)),['1991363','1985491','1981142']);
+});
