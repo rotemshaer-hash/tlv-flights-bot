@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {parseMatchPage,directUrl,fetchLeagueHighlights} from '../lib/match-sources.js';
 import {matchMessage,renderCard,cardSvg} from '../lib/match-card.js';
 import {sendMessage,TelegramError} from '../lib/telegram.js';
-const path='/uefachampionsleague/video/highlights/02ab-demo--team-a-2-1-team-b/';
+const path='/european-qualifiers/video/highlights/02ab-demo--team-a-2-1-team-b/';
 test('discovery accepts direct matches only and retains dates without inventing them',()=>{
- const result=parseMatchPage('champions',`<a href="/uefachampionsleague/">League</a><article><time datetime="2026-11-09T06:00:00Z"></time><a href="${path}">Highlights: Team A 2-1 Team B</a></article><a href="${path}">Duplicate</a><a href="https://evil.test${path}">Highlights: Evil</a>`);
+ const result=parseMatchPage('uefa-qualifiers',`<a href="/european-qualifiers/">League</a><article><time datetime="2026-11-09T06:00:00Z"></time><a href="${path}">Highlights: Team A 2-1 Team B</a></article><a href="${path}">Duplicate</a><a href="https://evil.test${path}">Highlights: Evil</a>`);
  assert.equal(result.highlights.length,1);assert.equal(result.highlights[0].published,'2026-11-09T06:00:00.000Z');
  const vod=parseMatchPage('israel-national','<a href="https://vod.sport5.co.il/?Vc=893&Vi=566114">אשדוד ניצחה 1:3</a>');
  assert.equal(vod.highlights[0].published,null);
- assert.equal(directUrl('champions','https://www.uefa.com@evil.test'+path),null);
+ assert.equal(directUrl('uefa-qualifiers','https://www.uefa.com@evil.test'+path),null);
  assert.equal(directUrl('england','https://sport1.maariv.co.il/israeli-soccer/ligat-haal/article/123/'),null);
 });
 test('page fetch refuses redirects, oversized pages and non HTML',async()=>{
@@ -38,7 +38,7 @@ test('bundled font renders different text into different PNG pixels',()=>{
  assert.notDeepEqual(renderCard({...base,title:'ALPHA 2 - 0 BETA'}),renderCard({...base,title:'GAMMA 1 - 1 DELTA'}));
 });
 test('registration-gated UEFA pages are not returned to viewers',async()=>{
- const result=await fetchLeagueHighlights({key:'champions'},30,async()=>new Response(`<article><time datetime="${new Date(Date.now()-1000).toISOString()}"></time><a href="${path}">Highlights: Team A 2-1 Team B</a></article>`,{headers:{'content-type':'text/html'}}));
+ const result=await fetchLeagueHighlights({key:'uefa-qualifiers'},30,async()=>new Response(`<article><time datetime="${new Date(Date.now()-1000).toISOString()}"></time><a href="${path}">Highlights: Team A 2-1 Team B</a></article>`,{headers:{'content-type':'text/html'}}));
  assert.equal(result.highlights.length,0);assert.equal(result.total,0);
 });
 test('FIFA feed excludes club highlights from national category',async()=>{
@@ -67,4 +67,14 @@ test('competition cards retain safe palette selection and vary by league',()=>{
  const spain={...italy,competition:'spain'};
  assert.notDeepEqual(renderCard(italy),renderCard(spain));
  assert.ok(!cardSvg({...italy,competition:'<script>'}).includes('<script>'));
+});
+
+test('Champions League comes from Sport 5 recaps and Ligat HaAl drops misfiled national-team clips',()=>{
+ const ucl=parseMatchPage('champions',`<a href="https://vod.sport5.co.il/?Vc=893&Vi=566315&x=1">פנרבחצ'ה הדהימה את ליברפול 2:3</a>
+ <a href="https://vod.sport5.co.il/">וידאו</a><a href="https://www.uefa.com/uefachampionsleague/video/highlights/a-b/">Highlights: A 2-1 B</a>
+ <a href="https://vod.sport5.co.il/?Vc=893&Vi=566999">מסיבת עיתונאים לפני המשחק</a>`,10);
+ assert.deepEqual(ucl.highlights.map(v=>v.url),['https://vod.sport5.co.il/?Vc=893&Vi=566315']);
+ const il=parseMatchPage('israel',`<a href="/israeli-soccer/ligat-haal/video/2000439/"><h3>צפו: דור פרץ כבש שער נדיר, ישראל סיימה בתיקו 1:1 מול אוסטריה</h3></a>
+ <a href="/israeli-soccer/ligat-haal/video/1992787/"><h3>צפו: אלקוקין כבש בדקה ה-91 ונתן להפועל ת"א 0:1 דרמטי</h3></a>`,10);
+ assert.deepEqual(il.highlights.map(v=>v.url),['https://sport1.maariv.co.il/israeli-soccer/ligat-haal/video/1992787/']);
 });
