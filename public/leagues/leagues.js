@@ -3,6 +3,7 @@ const leagues = document.querySelector('#leagues');
 const status = document.querySelector('#status');
 const results = document.querySelector('#results');
 const heading = document.querySelector('#result-heading');
+const teams = document.querySelector('#teams');
 let activeRequest;
 const dateFormat = new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'Asia/Jerusalem'});
 
@@ -13,19 +14,23 @@ function append(parent, tag, text) {
   return node;
 }
 
-async function selectLeague(league, button) {
+async function selectLeague(league, button, team = '') {
   activeRequest?.abort();
   const request = new AbortController();
   activeRequest = request;
   for (const item of leagues.children) item.setAttribute('aria-pressed',String(item===button));
-  heading.textContent = league.label;
+  heading.textContent = team ? league.label+' · '+team : league.label;
+  if (!team) { teams.replaceChildren(); teams.hidden = true; }
   results.replaceChildren();
   status.textContent = 'Loading highlights…';
   try {
-    const response = await fetch(endpoint+'?league='+encodeURIComponent(league.key),{signal:AbortSignal.any([request.signal,AbortSignal.timeout(35000)])});
+    const query = '?league='+encodeURIComponent(league.key)+(team ? '&team='+encodeURIComponent(team) : '');
+    const response = await fetch(endpoint+query,{signal:AbortSignal.any([request.signal,AbortSignal.timeout(35000)])});
     if (!response.ok) throw Error('source_unavailable');
-    const {highlights} = await response.json();
+    const {highlights, teams: clubs} = await response.json();
     if (request.signal.aborted) return;
+    if (!team && clubs?.length) showTeams(league, button, clubs);
+    for (const item of teams.children) item.setAttribute('aria-pressed',String(item.dataset.team===team));
     status.textContent = highlights.length ? `${highlights.length} highlights available${league.key==='uefa-national'?' · Published within the last 48 hours':''}. Coverage may be incomplete.` : 'No highlights are currently available.';
     for (const video of highlights) {
       const article = append(results,'article','');
@@ -42,6 +47,18 @@ async function selectLeague(league, button) {
   } catch {
     if (!request.signal.aborted) status.textContent = 'The source is temporarily unavailable. Tap the league again to retry.';
   }
+}
+
+// Club filter for leagues whose source names both clubs in every title.
+function showTeams(league, leagueButton, clubs) {
+  teams.replaceChildren();
+  for (const club of ['', ...clubs]) {
+    const chip = append(teams,'button',club || 'All clubs');
+    chip.dir = 'auto';
+    chip.dataset.team = club;
+    chip.addEventListener('click',()=>selectLeague(league,leagueButton,club));
+  }
+  teams.hidden = false;
 }
 
 try {

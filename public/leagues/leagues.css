@@ -26,3 +26,6 @@ p{color:#465e78}
 #status:not(:empty){margin-bottom:10px}
 a{background:#205c98;color:white;min-height:42px;display:inline-flex;align-items:center}
 :focus-visible{outline-color:#155fa3}
+#teams{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#teams button{min-height:36px;padding:6px 11px;border-radius:999px;font-size:.9rem;font-weight:600}
+#teams[hidden]{display:none}

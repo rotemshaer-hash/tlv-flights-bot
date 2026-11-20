@@ -117,3 +117,30 @@ test('Sport 5 widget leagues keep recaps that scrolled off the three-item list',
   assert.deepEqual(ids(await fetchLeagueHighlights({key:'israel-national'},15,page([9]),{pool:{query:async()=>{throw Error('no table')}}})),['9']);
  }finally{await db.close();}
 });
+
+test('club names come straight from the league body recap titles',async()=>{
+ const {recapTeams}=await import('../lib/match-sources.js');
+ assert.deepEqual(recapTeams('מחזור 13 | תקציר: מ.ס. קריית ים - מ.ס. אשדוד 0-4'),['מ.ס. קריית ים','מ.ס. אשדוד']);
+ assert.deepEqual(recapTeams('מחזור 10 | תקציר: הפועל ב"ש - הפועל ת"א 1-0'),['הפועל ב"ש','הפועל ת"א']);
+ assert.deepEqual(recapTeams('VALENCIA CF 0 - 3 REAL MADRID | RESUMEN'),[]);
+});
+
+test('the Mini App endpoint lists clubs and filters one club across more rounds',async()=>{
+ const {default:handler}=await import('../netlify/functions/mini-highlights.js');
+ const original=globalThis.fetch;const urls=[];
+ const round=n=>`<feed><entry><yt:videoId>round${n}home1</yt:videoId><title>מחזור ${n} | תקציר: מכבי ת"א - מכבי פ"ת 2-2</title><published>2026-11-0${n}T10:00:00+00:00</published></entry>
+  <entry><yt:videoId>round${n}home2</yt:videoId><title>מחזור ${n} | תקציר: הפועל ב"ש - הפועל ת"א 1-0</title><published>2026-11-0${n}T09:00:00+00:00</published></entry></feed>`;
+ const lists=[1,2,3,4,5,6,7].map(n=>`{"lockupViewModel":{"contentId":"PLroundlist000${n}","metadata":{"lockupMetadataViewModel":{"title":{"content":"תקצירים 26/27: מחזור ${8-n} בליגת Winner"}}}}}`).join(',');
+ try{
+  globalThis.fetch=async url=>{urls.push(String(url));
+   if(String(url).includes('/playlists?'))return new Response(`<script>var ytInitialData = {"items":[${lists}]};</script>`);
+   const n=8-Number(String(url).match(/PLroundlist000(\d)/)?.[1]);return new Response(round(n));};
+  const all=await (await handler(new Request('https://x/.netlify/functions/mini-highlights?league=israel'))).json();
+  assert.deepEqual(all.teams,['הפועל ב"ש','הפועל ת"א','מכבי ת"א','מכבי פ"ת'].sort((a,b)=>a.localeCompare(b,'he')));
+  assert.equal(all.highlights.length,4);
+  urls.length=0;
+  const club=await (await handler(new Request('https://x/.netlify/functions/mini-highlights?league=israel&team='+encodeURIComponent('מכבי ת"א')))).json();
+  assert.equal(club.highlights.length,6);assert.ok(club.highlights.every(v=>v.title.includes('מכבי ת"א')));
+  assert.equal(urls.filter(u=>u.includes('playlist_id=')).length,6);
+ }finally{globalThis.fetch=original;}
+});
