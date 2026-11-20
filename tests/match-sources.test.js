@@ -103,7 +103,7 @@ test('Sport 5 widget leagues keep recaps that scrolled off the three-item list',
  const {PGlite}=await import('@electric-sql/pglite');const {readFile}=await import('node:fs/promises');
  const db=new PGlite();
  try{
-  await db.exec(await readFile(new URL('../netlify/database/migrations/20261119230000_seen_videos.sql',import.meta.url),'utf8'));
+  for(const f of ['20261119230000_seen_videos','20261120090000_seen_videos_published'])await db.exec(await readFile(new URL(`../netlify/database/migrations/${f}.sql`,import.meta.url),'utf8'));
   const pool={query:db.query.bind(db)};
   const page=ids=>async()=>new Response(ids.map(i=>`<a href="https://vod.sport5.co.il/?Vc=893&Vi=${i}">משחק ${i} 2:1</a>`).join(''),{headers:{'content-type':'text/html'}});
   const ids=r=>r.highlights.map(v=>v.url.split('Vi=')[1]);
@@ -143,4 +143,20 @@ test('the Mini App endpoint lists clubs and filters one club across more rounds'
   assert.equal(club.highlights.length,6);assert.ok(club.highlights.every(v=>v.title.includes('מכבי ת"א')));
   assert.equal(urls.filter(u=>u.includes('playlist_id=')).length,6);
  }finally{globalThis.fetch=original;}
+});
+
+test('NBA keeps full games seen earlier in the night, with their real dates',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');const {readFile}=await import('node:fs/promises');const {LEAGUES}=await import('../lib/leagues.js');
+ const db=new PGlite();
+ try{
+  for(const f of ['20261119230000_seen_videos','20261120090000_seen_videos_published'])await db.exec(await readFile(new URL(`../netlify/database/migrations/${f}.sql`,import.meta.url),'utf8'));
+  const pool={query:db.query.bind(db)};const nba=LEAGUES.find(l=>l.key==='nba');
+  const feed=games=>async()=>new Response(`<feed>${games.map(([id,t,p])=>`<entry><yt:videoId>${id}</yt:videoId><title>${t}</title><published>${p}</published></entry>`).join('')}
+   <entry><yt:videoId>clip0000001</yt:videoId><title>Wemby Debuts the SHUNK</title><published>2026-11-20T04:25:45+00:00</published></entry></feed>`);
+  const t=Date.parse('2026-11-20T04:00:00Z');
+  await fetchLeagueHighlights(nba,15,feed([['game0000001','CLIPPERS at SPURS | FULL GAME HIGHLIGHTS | November 19, 2026','2026-11-20T03:48:59+00:00']]),{pool,now:t});
+  const later=await fetchLeagueHighlights(nba,15,feed([['game0000002','KNICKS at TIMBERWOLVES | FULL GAME HIGHLIGHTS | November 19, 2026','2026-11-20T03:57:27+00:00']]),{pool,now:t+3600000});
+  assert.deepEqual(later.highlights.map(v=>[v.url,v.published]),[
+   ['https://youtu.be/game0000002','2026-11-20T03:57:27.000Z'],['https://youtu.be/game0000001','2026-11-20T03:48:59.000Z']]);
+ }finally{await db.close();}
 });

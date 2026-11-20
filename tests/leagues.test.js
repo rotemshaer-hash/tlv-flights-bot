@@ -47,5 +47,15 @@ test("every league is exactly one kind: YouTube channel or link", () => {
 test('all five requested additions resolve in Hebrew and English, without confusing Israeli divisions', () => {
   for(const [name,key] of [['ליגת אלופות','champions'],['ליגה צרפתית ראשונה','france'],['ליגה ארגנטינאית','argentina'],['ליגה ארה"ב','usa'],['ליגה לאומית ישראל','israel-national'],['Ligue 1','france'],['MLS','usa']])assert.equal(matchLeague(name)?.key,key,name);
   assert.equal(matchLeague('ישראל').key,'israel'); assert.equal(matchLeague('לאומית').key,'israel-national');
-  assert.equal(new Set(LEAGUES.map(l=>l.key)).size,12);
+  assert.equal(new Set(LEAGUES.map(l=>l.key)).size,LEAGUES.length);
+});
+
+test('NBA resolves in Hebrew and English and keeps only full-game highlights', () => {
+  for (const name of ['NBA','נבא','כדורסל']) assert.equal(matchLeague(name)?.key,'nba',name);
+  const nba=LEAGUES.find(l=>l.key==='nba');
+  const keep=t=>nba.include.test(t)&&!nba.exclude.test(t);
+  assert.equal(keep('KNICKS at TIMBERWOLVES | FULL GAME HIGHLIGHTS | November 19, 2026'),true);
+  assert.equal(keep('EXTENDED: KNICKS at TIMBERWOLVES | FULL GAME HIGHLIGHTS | November 19, 2026'),false);
+  assert.equal(keep('HEAT at RAPTORS | NBA PRESEASON FULL GAME HIGHLIGHTS | October 3, 2026'),false);
+  assert.equal(keep("Giannis, Bam, Klay & The Heat Are ROLLING | 6-Game Win Streak Highlights"),false);
 });
