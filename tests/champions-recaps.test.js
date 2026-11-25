@@ -31,3 +31,13 @@ test('Hebrew win headlines use an unambiguous isolated winner-first score',()=>{
  assert.equal(recapHeadline('ממשיכה במומנטום השלילי: 2:2 בין סיטי לנאפולי'),'ממשיכה במומנטום השלילי: 2:2 בין סיטי לנאפולי');
 });
 
+
+test('reviewed publisher metadata bridges only a temporary 403 and expires',async()=>{
+ const {REVIEWED}=await import('../lib/sport5-reviewed.js');
+ const v=REVIEWED[0],now=Date.parse(v.verifiedAt)+1000;
+ const blocked=async()=>new Response('',{status:403});
+ assert.equal((await verifyChampionsRecaps([{url:v.url}],blocked,now)).length,1);
+ assert.equal((await verifyChampionsRecaps([{url:v.url}],blocked,now+25*3600000)).length,0);
+ assert.equal((await verifyChampionsRecaps([{url:'https://vod.sport5.co.il/?Vc=893&Vi=999'}],blocked,now)).length,0);
+ assert.equal((await verifyChampionsRecaps([{url:v.url}],async()=>new Response('<html>not a recap</html>',{headers:{'content-type':'text/html'}}),now)).length,0);
+});
