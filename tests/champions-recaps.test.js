@@ -59,3 +59,9 @@ test('the matchday fixture widget gives the clubs; shared name words count for n
  assert.equal(championsClubsNamed('בלינגהאם כבש שער אדיר, ריאל רמסה את פ.ס.וו',teams),2);
  assert.equal(championsClubsNamed('דרבי מדריד',teams),0);
 });
+
+test('a Sport 5 nickname counts as the club (בארסה is Barcelona)',async()=>{
+ const blocked=async()=>new Response('',{status:403});
+ const v={url:'https://vod.sport5.co.il/?Vc=893&Vi=568999',title:'צמד לגורדון: 1:4 גדול לבארסה על סבאח'};
+ assert.deepEqual(await verifyChampionsRecaps([v],blocked,Date.parse('2026-11-25T20:00:00Z'),['סבאח','ברצלונה']),[v]);
+});
