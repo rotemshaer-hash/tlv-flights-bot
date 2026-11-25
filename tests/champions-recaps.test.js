@@ -1,7 +1,7 @@
 import{test}from'node:test';
 import assert from'node:assert/strict';
 import{parseMatchPage,fetchLeagueHighlights}from'../lib/match-sources.js';
-import{parseChampionsRecap,verifyChampionsRecaps}from'../lib/sport5-recaps.js';
+import{parseChampionsRecap,verifyChampionsRecaps,recapHeadline}from'../lib/sport5-recaps.js';
 const now=Date.parse('2026-11-25T00:00:00Z');
 const url='https://vod.sport5.co.il/?Vc=893&Vi=568817';
 const fixture=(keywords='כדורגל עולמי, ליגת האלופות',extra={})=>'<meta name="keywords" content="'+keywords+'"><script type="application/ld+json">'+JSON.stringify({'@type':'VideoObject',name:'ריאל רמסה את פ.ס.וו',description:'תקציר: ריאל מדריד - פ.ס.וו',uploadDate:'2026-11-25 00:12:30 +02:00',contentUrl:'https://playern.sport5.co.il/vidclean/sportsvid/player.html',...extra})+'</script>';
@@ -25,3 +25,9 @@ test('recalled wrong-league entries are filtered before serving Champions League
  const result=await fetchLeagueHighlights({key:'champions'},15,fetchImpl,{pool,now});
  assert.deepEqual(result.highlights.map(v=>v.url),[url]);
 });
+
+test('Hebrew win headlines use an unambiguous isolated winner-first score',()=>{
+ assert.equal(recapHeadline('0:2 לבטיס על סלובן ברטיסלאבה'),'בטיס ניצחה את סלובן ברטיסלאבה \u20662–0\u2069');
+ assert.equal(recapHeadline('ממשיכה במומנטום השלילי: 2:2 בין סיטי לנאפולי'),'ממשיכה במומנטום השלילי: 2:2 בין סיטי לנאפולי');
+});
+

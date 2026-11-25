@@ -105,7 +105,7 @@ test('Sport 5 widget leagues keep recaps that scrolled off the three-item list',
  try{
   for(const f of ['20261119230000_seen_videos','20261120090000_seen_videos_published'])await db.exec(await readFile(new URL(`../netlify/database/migrations/${f}.sql`,import.meta.url),'utf8'));
   const pool={query:db.query.bind(db)};
-  const page=ids=>async()=>new Response(ids.map(i=>`<a href="https://vod.sport5.co.il/?Vc=893&Vi=${i}">משחק ${i} 2:1</a>`).join(''),{headers:{'content-type':'text/html'}});
+  const page=ids=>async url=>{if(String(url).includes('Vi=')){const id=Number(new URL(url).searchParams.get('Vi'));return new Response('<meta name="keywords" content="כדורגל עולמי, ליגת האלופות"><script type="application/ld+json">'+JSON.stringify({'@type':'VideoObject',name:'משחק '+id+' 2:1',description:'תקציר: א - ב',uploadDate:new Date(t+(id===7?11*864e5:0)-10000+id*100).toISOString(),contentUrl:'https://playern.sport5.co.il/player.html'})+'</script>',{headers:{'content-type':'text/html'}});}return new Response(ids.map(i=>`<a href="https://vod.sport5.co.il/?Vc=893&Vi=${i}">משחק ${i} 2:1</a>`).join(''),{headers:{'content-type':'text/html'}});};
   const ids=r=>r.highlights.map(v=>v.url.split('Vi=')[1]);
   const t=Date.now();
   assert.deepEqual(ids(await fetchLeagueHighlights({key:'champions'},15,page([3,2,1]),{pool,now:t})),['3','2','1']);
@@ -160,3 +160,4 @@ test('NBA keeps full games seen earlier in the night, with their real dates',asy
    ['https://youtu.be/game0000002','2026-11-20T03:57:27.000Z'],['https://youtu.be/game0000001','2026-11-20T03:48:59.000Z']]);
  }finally{await db.close();}
 });
+
