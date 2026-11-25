@@ -54,7 +54,7 @@ test('a night ends with goal round-ups, one summary and owner alerts, each once'
     const fixtures = await rememberFixtures(pool, 'champions', [
       {home: 'לייפציג', away: 'לאנס', kickoff: at(0)},
       {home: 'ארסנל', away: 'דורטמונד', kickoff: at(0)},
-      {home: 'קומו', away: 'א.א.ק אתונה', kickoff: at(0)}], T0 + 4.1 * H);
+      {home: 'קומו', away: 'א.א.ק אתונה', kickoff: at(0)}], T0 + 2.6 * H);
     assert.equal(fixtures.length, 3);
     const items = [
       {title: 'ארסנל - דורטמונד 1:1', url: 'https://watch.sport5.co.il/a', published: at(2.2)},
@@ -68,15 +68,15 @@ test('a night ends with goal round-ups, one summary and owner alerts, each once'
     const notify = async text => { notes.push(text); };
     const run = h => publishMatchday(pool, '@ch', league, fixtures, items, {send, notify, now: T0 + h * H});
 
-    assert.deepEqual(await run(3), {fixtures: 3, roundups: 0, summaries: 0, alerts: 0});
+    assert.deepEqual(await run(2), {fixtures: 3, roundups: 0, summaries: 0, alerts: 0});
     fail = 429;
-    await assert.rejects(run(4.1));
+    await assert.rejects(run(2.6));
     fail = null;
-    assert.deepEqual(await run(4.1), {fixtures: 3, roundups: 1, summaries: 0, alerts: 2});
+    assert.deepEqual(await run(2.6), {fixtures: 3, roundups: 1, summaries: 0, alerts: 2});
+    assert.deepEqual(await run(3), {fixtures: 3, roundups: 0, summaries: 0, alerts: 0});
+    // Two of three games are covered: the summary waits four hours for the third.
+    assert.deepEqual(await run(4.1), {fixtures: 3, roundups: 0, summaries: 1, alerts: 0});
     assert.deepEqual(await run(4.5), {fixtures: 3, roundups: 0, summaries: 0, alerts: 0});
-    // Two of three games are covered: the summary waits six hours for the third.
-    assert.deepEqual(await run(6.1), {fixtures: 3, roundups: 0, summaries: 1, alerts: 0});
-    assert.deepEqual(await run(6.5), {fixtures: 3, roundups: 0, summaries: 0, alerts: 0});
 
     const [goals, summary] = posts;
     assert.match(goals.text, /השערים: לייפציג – לאנס/);
