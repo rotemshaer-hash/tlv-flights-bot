@@ -11,7 +11,7 @@ export default async (req,context)=>{
  let origin;try {origin=new URL(siteUrl);if(origin.protocol!=='https:'||origin.username||origin.password)throw Error();}catch{return json({error:'invalid_site_url'},503);}
  const webhookUrl=`${origin.origin}/.netlify/functions/telegram-webhook`;
  try {
-  const res=await fetch(`https://api.telegram.org/bot${token}/setWebhook`,{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(8000),body:JSON.stringify({url:webhookUrl,secret_token:secret,allowed_updates:['message'],max_connections:10,drop_pending_updates:false})});
+  const res=await fetch(`https://api.telegram.org/bot${token}/setWebhook`,{method:'POST',headers:{'content-type':'application/json'},signal:AbortSignal.timeout(8000),body:JSON.stringify({url:webhookUrl,secret_token:secret,allowed_updates:['message','inline_query'],max_connections:10,drop_pending_updates:false})});
   const data=await res.json();
   return json({ok:res.ok&&data.ok===true,webhookUrl},res.ok&&data.ok?200:502);
  }catch{return json({error:'telegram_unavailable'},502);}

@@ -1,6 +1,6 @@
 import { ensureChannelNavigation } from '../../lib/channel-navigation.js';
 import { runtimeEnv } from '../../lib/runtime-env.js';
-import { activeBotEnv, NEXT_BOT_USERNAME } from '../../lib/next-bot.js';
+import { activeBotEnv, NEXT_BOT_USERNAME, nextWebhookSecret } from '../../lib/next-bot.js';
 import { deliveryEnabled, json } from '../../lib/security.js';
 import { getPool } from '../../lib/database.js';
 import { LEAGUES } from '../../lib/leagues.js';
@@ -85,6 +85,14 @@ export default async (_request, context) => {
       } catch {
         report.matchday = 'failed';
       }
+    }
+    // Once: the webhook also receives inline queries ("@bot ברצלונה" in any chat).
+    if (await claim(pool, CHANNEL, 'webhook-inline:v1').catch(()=>false)) {
+      const info = await telegram('getWebhookInfo', {});
+      const ok = info?.url && (info.allowed_updates||[]).includes('inline_query') ? true
+        : info?.url?.includes('bot=next') && await telegram('setWebhook', {url:info.url,secret_token:nextWebhookSecret(token),
+          allowed_updates:['message','inline_query'],max_connections:10});
+      if (!ok) await release(pool, CHANNEL, 'webhook-inline:v1').catch(()=>{});
     }
     let navigation;
     try {

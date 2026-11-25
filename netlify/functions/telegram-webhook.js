@@ -5,6 +5,27 @@ import { getPool } from '../../lib/database.js';
 import { processUpdate } from '../../lib/process-update.js';
 import { drain } from '../../lib/delivery.js';
 import { sendMessage } from '../../lib/telegram.js';
+import { inlineAnswer } from '../../lib/inline.js';
+
+// Inline mode ("@rsfootballhighlights_bot ברצלונה" in any chat) reads the
+// Mini App endpoint, which the edge already caches per league.
+export async function answerInline(config, query, fetchImpl = fetch) {
+  const list = async key => {
+    const url = new URL('/.netlify/functions/mini-highlights', config.URL);
+    url.searchParams.set('league', key);
+    const response = await fetchImpl(url, {signal: AbortSignal.timeout(2500)});
+    if (!response.ok) throw Error('list_failed');
+    return (await response.json()).highlights || [];
+  };
+  const results = await inlineAnswer(query.query, list);
+  const response = await fetchImpl(`https://api.telegram.org/bot${config.TELEGRAM_BOT_TOKEN}/answerInlineQuery`, {
+    method: 'POST', headers: {'content-type': 'application/json'}, signal: AbortSignal.timeout(4000),
+    body: JSON.stringify({inline_query_id: query.id, results, cache_time: 120,
+      button: {text: results.length ? '⚽ כל הליגות בבוט' : 'לא נמצא. לכל הליגות בבוט', start_parameter: 'inline'}})
+  });
+  return response.ok;
+}
+const validInline = q => q && typeof q.id === 'string' && q.id.length <= 64 && typeof q.query === 'string' && q.query.length <= 256 && !q.from?.is_bot;
 export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain,send=sendMessage,env=runtimeEnv}={}) {
  return async (req,context)=>{
   if(req.method!=='POST')return json({error:'method_not_allowed'},405);
@@ -16,6 +37,10 @@ export function createWebhook({pool=getPool,process=processUpdate,dispatch=drain
   if(!config.TELEGRAM_BOT_TOKEN || !sameSecret(req.headers.get('x-telegram-bot-api-secret-token'),config.WEBHOOK_SECRET))return json({error:'forbidden'},403);
   if(!deliveryEnabled(config))return json({error:'delivery_disabled'},503);
   let update; try {update=await limitedJson(req);} catch(e){return json({error:'invalid_body'},e.message==='body_too_large'?413:400);}
+  if(update?.inline_query){
+   if(validInline(update.inline_query))try{await answerInline(config,update.inline_query);}catch{console.warn('inline_answer_failed');}
+   return json({ok:true});
+  }
   if(!privateMessage(update))return json({ok:true,ignored:true});
   try {
    const db=await pool();

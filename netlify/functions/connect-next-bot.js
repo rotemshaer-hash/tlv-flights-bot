@@ -22,7 +22,7 @@ export default async (request, context) => {
     if (bot.username?.toLowerCase() !== NEXT_BOT_USERNAME) return json({error:'unexpected_bot'}, 409);
     const url = new URL('/.netlify/functions/telegram-webhook', env.URL);
     url.searchParams.set('bot', 'next');
-    await call('setWebhook', {url:url.href,secret_token:nextWebhookSecret(token),allowed_updates:['message'],max_connections:10});
+    await call('setWebhook', {url:url.href,secret_token:nextWebhookSecret(token),allowed_updates:['message','inline_query'],max_connections:10});
     const webhook = await call('getWebhookInfo');
     return json({ok:webhook.url===url.href,username:bot.username,webhookUrl:webhook.url});
   } catch {
