@@ -1,0 +1,12 @@
+/* Recap pages for search engines (/highlights). */
+.recaps{max-width:860px;padding-block:36px 60px}.recaps h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1px;margin:8px 0 14px}
+.recaps .lead,.recaps .meta,.recaps .original{color:var(--muted)}.recaps .original{direction:auto;margin:-4px 0 6px}
+.crumbs{font-size:13px;color:var(--muted)}.crumbs a{text-decoration:underline;text-underline-offset:4px}
+.league-links{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}.league-links a{border:1px solid #b5c6ba;border-radius:20px;padding:5px 13px;font-size:14px;font-weight:bold}
+.recap-list{list-style:none;padding:0;margin:0 0 34px}.recap-list li{display:flex;flex-direction:column;gap:2px;padding:13px 0;border-bottom:1px solid var(--line)}
+.recap-list a{font-weight:bold;direction:auto}.recap-list span{font-size:13px;color:var(--muted)}.recap-list .original{font-size:13px;color:var(--muted);text-align:right}
+.button{display:inline-block;border:1px solid var(--ink);border-radius:9px;padding:13px 20px;font-weight:bold;margin:6px 0}
+.button.primary{background:var(--ink);color:#fff}.watch{font-size:19px;padding:17px 28px;margin:14px 0 30px}
+.join{background:#103d35;color:#fff;border-radius:16px;padding:26px 28px;margin-top:20px}.join h2{color:#fff;margin:0 0 8px}.join p{color:#d5e6dc}
+.join .button{border-color:#fff}.join .button.primary{background:var(--green);color:var(--ink);border-color:var(--green)}
+nav a{white-space:nowrap}

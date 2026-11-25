@@ -9,6 +9,7 @@ import { publishChannelHighlights, claimRun, releaseRun } from '../../lib/channe
 import { sendMessage } from '../../lib/telegram.js';
 import { rememberFixtures, publishMatchday, claim, release } from '../../lib/channel-matchday.js';
 import { quietSource, markQuiet } from '../../lib/quiet-sources.js';
+import { recordPages } from '../../lib/recap-pages.js';
 
 // Keep the original database key so a username change cannot replay archives.
 const CHANNEL = '@rsfootballhighlights';
@@ -64,6 +65,8 @@ export default async (_request, context) => {
     const results = await discovery;
     const sources = results.filter(result=>result.status==='fulfilled').map(result=>result.value);
     const report = await publishChannelHighlights(pool, CHANNEL, sources, send, deadline);
+    // Every recap also gets a page on the website for search engines.
+    report.pages = await recordPages(pool, sources).catch(()=>'failed');
     const ucl = sources.find(source=>source.league.key==='champions');
     if (ucl && !report.deliveryError) {
       // Private notes to the channel's creator, who already uses the bot.
