@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tlv-flights-bot.netlify.app/sitemap.xml
+Sitemap: https://rs-tkzirim.netlify.app/sitemap.xml

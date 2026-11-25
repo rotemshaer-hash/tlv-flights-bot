@@ -9,7 +9,7 @@ import { publishChannelHighlights, claimRun, releaseRun } from '../../lib/channe
 import { sendMessage } from '../../lib/telegram.js';
 import { rememberFixtures, publishMatchday, claim, release } from '../../lib/channel-matchday.js';
 import { quietSource, markQuiet } from '../../lib/quiet-sources.js';
-import { recordPages } from '../../lib/recap-pages.js';
+import { recordPages, SITE } from '../../lib/recap-pages.js';
 
 // Keep the original database key so a username change cannot replay archives.
 const CHANNEL = '@rsfootballhighlights';
@@ -62,6 +62,28 @@ export default async (_request, context) => {
       return json({error:'channel_post_permission_missing'},403);
     }
     const send = (_channel,text,options)=>sendMessage(token,destination,text,options);
+    let webhook;
+    // The webhook follows the site's address (it moved from tlv-flights-bot to
+    // rs-tkzirim) and also receives inline queries ("@bot ברצלונה" in any chat).
+    try {
+      const expected = new URL('/.netlify/functions/telegram-webhook', env.URL);
+      expected.searchParams.set('bot', 'next');
+      const info = await telegram('getWebhookInfo', {});
+      const current = info?.url && info.url === expected.href && (info.allowed_updates||[]).includes('inline_query');
+      if (info && !current && expected.hostname === new URL(SITE).hostname) {
+        webhook = await telegram('setWebhook', {url:expected.href,secret_token:nextWebhookSecret(token),
+          allowed_updates:['message','inline_query'],max_connections:10}) ? 'updated' : 'failed';
+      }
+      // The bot's menu button opens the Mini App at the site's address too.
+      const menu = await telegram('getChatMenuButton', {});
+      const app = menu?.type === 'web_app' ? new URL(menu.web_app.url) : null;
+      if (app && app.hostname !== expected.hostname && expected.hostname === new URL(SITE).hostname) {
+        app.hostname = expected.hostname;
+        await telegram('setChatMenuButton', {menu_button:{type:'web_app',text:menu.text,web_app:{url:app.href}}});
+      }
+    } catch {
+      webhook = 'failed';
+    }
     const results = await discovery;
     const sources = results.filter(result=>result.status==='fulfilled').map(result=>result.value);
     const report = await publishChannelHighlights(pool, CHANNEL, sources, send, deadline);
@@ -89,14 +111,6 @@ export default async (_request, context) => {
         report.matchday = 'failed';
       }
     }
-    // Once: the webhook also receives inline queries ("@bot ברצלונה" in any chat).
-    if (await claim(pool, CHANNEL, 'webhook-inline:v1').catch(()=>false)) {
-      const info = await telegram('getWebhookInfo', {});
-      const ok = info?.url && (info.allowed_updates||[]).includes('inline_query') ? true
-        : info?.url?.includes('bot=next') && await telegram('setWebhook', {url:info.url,secret_token:nextWebhookSecret(token),
-          allowed_updates:['message','inline_query'],max_connections:10});
-      if (!ok) await release(pool, CHANNEL, 'webhook-inline:v1').catch(()=>{});
-    }
     let navigation;
     try {
       navigation = await ensureChannelNavigation(pool,CHANNEL,member.can_edit_messages===true,send,
@@ -105,7 +119,7 @@ export default async (_request, context) => {
     } catch {
       navigation = 'failed';
     }
-    console.info('channel_publication', JSON.stringify({...report, navigation, sources:sources.length}));
+    console.info('channel_publication', JSON.stringify({...report, navigation, webhook, sources:sources.length}));
     return json(report);
   } catch {
     console.error('channel_publication_failed');

@@ -34,7 +34,7 @@ AFA Play עשוי לדרוש הרשמה או חבילה בתשלום.
 - `lib/leagues.js` - רשימת הליגות ומזהי הערוצים הרשמיים.
 - `lib/bot.js` - הבוט: כפתורים למטה, ושליחת התקצירים.
 - `netlify/functions/feeds-status.js` - בדיקת תקינות לקריאה בלבד:
-  `https://tlv-flights-bot.netlify.app/.netlify/functions/feeds-status`
+  `https://rs-tkzirim.netlify.app/.netlify/functions/feeds-status`
   מראה לכל ליגה אם הפיד נטען, כמה סרטונים עברו את הסינון, וכמה כותרות
   לדוגמה. ככה בודקים שהסינון עדיין תואם לניסוח של הערוצים.
 

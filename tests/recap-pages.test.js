@@ -29,7 +29,7 @@ test('each recap gets one page; the hub, league pages and sitemap list them', as
     assert.equal(await recordPages(pool, sources), 0);
 
     const site = createSite({pool: async () => pool});
-    const get = async path => { const r = await site(new Request('https://tlv-flights-bot.netlify.app' + path)); return {status: r.status, text: await r.text(), type: r.headers.get('content-type')}; };
+    const get = async path => { const r = await site(new Request('https://rs-tkzirim.netlify.app' + path)); return {status: r.status, text: await r.text(), type: r.headers.get('content-type')}; };
 
     const hub = await get('/highlights');
     assert.equal(hub.status, 200);
@@ -50,7 +50,7 @@ test('each recap gets one page; the hub, league pages and sitemap list them', as
 
     const map = await get('/sitemap.xml');
     assert.match(map.type, /application\/xml/);
-    assert.match(map.text, /<loc>https:\/\/tlv-flights-bot\.netlify\.app\/highlights\/champions<\/loc>/);
+    assert.match(map.text, /<loc>https:\/\/rs-tkzirim\.netlify\.app\/highlights\/champions<\/loc>/);
     assert.equal((map.text.match(/\/highlights\/r\//g) || []).length, 2);
 
     assert.equal((await get('/highlights/r/000000000000')).status, 404);
