@@ -59,3 +59,9 @@ test('NBA resolves in Hebrew and English and keeps only full-game highlights', (
   assert.equal(keep('HEAT at RAPTORS | NBA PRESEASON FULL GAME HIGHLIGHTS | October 3, 2026'),false);
   assert.equal(keep("Giannis, Bam, Klay & The Heat Are ROLLING | 6-Game Win Streak Highlights"),false);
 });
+
+test('LaLiga drops round-playlist promos but keeps match recaps', () => {
+  const spain=LEAGUES.find(l=>l.key==='spain');
+  assert.equal(spain.exclude.test('The Highlight Hattrick of MD13 by Goalitos LALIGA!'),true);
+  assert.equal(spain.exclude.test('LEVANTE UD 1 - 1 ELCHE CF | RESUMEN LALIGA EA SPORTS'),false);
+});

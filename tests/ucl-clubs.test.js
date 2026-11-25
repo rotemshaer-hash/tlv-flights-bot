@@ -34,10 +34,22 @@ test('club highlights are checked for Israel, and a match is listed once', async
     return new Response(`<feed>${entries.map(([id, t, p]) => `<entry><yt:videoId>${id}</yt:videoId><title>${t}</title><published>${p}</published></entry>`).join('')}</feed>`);
   };
   // Sport 5 already has Real–PSV in Hebrew.
-  const sport5 = [{url: 'https://vod.sport5.co.il/?Vc=893&Vi=568817', title: 'בלינגהאם כבש שער אדיר, ריאל רמסה את פ.ס.וו'}];
+  const sport5 = [{url: 'https://vod.sport5.co.il/?Vc=893&Vi=568817', title: 'בלינגהאם כבש שער אדיר, ריאל רמסה את פ.ס.וו', published: '2026-11-24T22:12:30Z'}];
   const result = await fetchClubChampionsHighlights(sport5, 'key', fetchImpl, now);
   assert.deepEqual(result.map(v => v.videoId), ['leipzigLens', 'napolicity1']);
   assert.equal(result[0].source, 'RB Leipzig · YouTube');
   assert.equal(await fetchClubChampionsHighlights([], '', fetchImpl, now).then(r => r.length), 0);
   assert.equal(new Set(UCL_CLUBS.map(c => c.id)).size, UCL_CLUBS.length);
+});
+
+test('an older Sport 5 headline about the same club does not hide a new match', async () => {
+  const now = Date.parse('2026-11-25T06:00:00Z');
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === 'www.googleapis.com') return Response.json({items: u.searchParams.get('id').split(',').map(id => ({id, status: {privacyStatus: 'public', uploadStatus: 'processed'}, snippet: {liveBroadcastContent: 'none'}, contentDetails: {}}))});
+    return new Response(u.searchParams.get('channel_id') === 'UCWV3obpZVGgJ3j9FVhEjF2Q'
+      ? '<feed><entry><yt:videoId>realpsv0001</yt:videoId><title>HIGHLIGHTS | Real Madrid 5-1 PSV | Champions League</title><published>2026-11-24T22:30:00Z</published></entry></feed>' : '<feed></feed>');
+  };
+  const earlier = [{title: 'שער ניצחון ענק לואלורדה בתוספת הזמן ב-2:3 של ריאל על א.א.ק', published: null, firstSeen: '2026-11-19T22:00:00Z'}];
+  assert.deepEqual((await fetchClubChampionsHighlights(earlier, 'key', fetchImpl, now)).map(v => v.videoId), ['realpsv0001']);
 });
