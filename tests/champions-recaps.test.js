@@ -37,8 +37,25 @@ test('reviewed publisher metadata bridges only a temporary 403 and expires',asyn
  const v=REVIEWED[0],now=Date.parse(v.verifiedAt)+1000;
  const blocked=async()=>new Response('',{status:403});
  assert.equal((await verifyChampionsRecaps([{url:v.url}],blocked,now)).length,1);
- assert.equal((await verifyChampionsRecaps([{url:v.url}],blocked,now+25*3600000))[0].published,undefined);
- // An unknown entry the VOD site refuses to show us stays listed, undated.
- assert.deepEqual(await verifyChampionsRecaps([{url:'https://vod.sport5.co.il/?Vc=893&Vi=999',title:'קומו ניצחה 2:0'}],blocked,now),[{url:'https://vod.sport5.co.il/?Vc=893&Vi=999',title:'קומו ניצחה 2:0'}]);
+ assert.equal((await verifyChampionsRecaps([{url:v.url,title:v.title}],blocked,now+25*3600000,['ריאל מדריד','פ.ס.וו איינדהובן']))[0].published,undefined);
+ // An unknown entry the VOD site refuses to show us stays listed, undated,
+ // when its headline names two of this season's clubs.
+ const teams=['קומו','א.א.ק אתונה','ריאל מדריד','אתלטיקו מדריד','ארסנל','בורוסיה דורטמונד'];
+ const como={url:'https://vod.sport5.co.il/?Vc=893&Vi=999',title:'קומו ניצחה 0:2 את א.א.ק'};
+ assert.deepEqual(await verifyChampionsRecaps([como],blocked,now,teams),[como]);
+ // Real headlines: another league's game from the same widget, and a title naming one club only.
+ assert.equal((await verifyChampionsRecaps([{url:'https://vod.sport5.co.il/?Vc=893&Vi=998',title:'בישול אדיר לגלוך: 0:3 לאייאקס על דן האג'}],blocked,now,teams)).length,0);
+ assert.equal((await verifyChampionsRecaps([{url:'https://vod.sport5.co.il/?Vc=893&Vi=997',title:'ריאל ניצחה 1:2 את סלטה'}],blocked,now,teams)).length,0);
  assert.equal((await verifyChampionsRecaps([{url:v.url}],async()=>new Response('<html>not a recap</html>',{headers:{'content-type':'text/html'}}),now)).length,0);
+});
+
+test('the matchday fixture widget gives the clubs; shared name words count for neither club',async()=>{
+ const {championsTeams}=await import('../lib/match-sources.js');const {championsClubsNamed}=await import('../lib/sport5-recaps.js');
+ const row=(h,g)=>`<tr><td><a href="javascript:void(0);" id="x_ancHostTeam_0">${h}</a> - <a href="https://www.sport5.co.il/team.aspx?FolderID=1" id="x_ancGuestTeam_0">${g}</a></td></tr>`;
+ const html='<div data-ajax-id="cycle-games-12290"><table>'+row('ריאל מדריד','פ.ס.וו איינדהובן')+row("מנצ'סטר סיטי",'נאפולי')+row('אתלטיקו מדריד','ויקינג')+'</table></div><a href="https://www.sport5.co.il/team.aspx?FolderID=9" id="other_ancHostTeam_0">not a fixture</a>';
+ const teams=championsTeams(html);
+ assert.deepEqual(teams,['ריאל מדריד','פ.ס.וו איינדהובן',"מנצ'סטר סיטי",'נאפולי','אתלטיקו מדריד','ויקינג']);
+ assert.equal(championsClubsNamed('ממשיכה במומנטום השלילי: 2:2 בין סיטי לנאפולי',teams),2);
+ assert.equal(championsClubsNamed('בלינגהאם כבש שער אדיר, ריאל רמסה את פ.ס.וו',teams),2);
+ assert.equal(championsClubsNamed('דרבי מדריד',teams),0);
 });
