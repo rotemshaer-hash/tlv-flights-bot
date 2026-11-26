@@ -58,3 +58,10 @@ test('only Sport 5 live-blog links are taken from the fixture table', () => {
    <a id="x_ancReview_1" href="https://www.sport5.co.il/articles.aspx?FolderID=398&amp;docID=568855">סקירה</a><a id="x_ancReview_2" href="https://evil.test/dayevents.aspx?docID=1">x</a></div>`;
   assert.deepEqual(blogLinks(html), ['https://www.sport5.co.il/dayevents.aspx?FolderID=5374&docID=568868']);
 });
+
+test('blog links come from the fixture table and, once it moves on, from the article list', () => {
+  const page = `<div data-ajax-id="cycle-games-1"><a id="x_ancReview_0" href="https://www.sport5.co.il/dayevents.aspx?FolderID=5374&docID=1">סקירה</a></div>
+    <ul class="article-list"><li><a href="https://www.sport5.co.il/dayevents.aspx?FolderID=5374&docID=2">חגיגת שערים: צפו בתקצירי ליגת האלופות</a></li>
+    <li><a href="https://evil.example/dayevents.aspx?docID=3">x</a></li><li><a href="/dayevents.aspx?FolderID=5374&docID=1">again</a></li></ul>`;
+  assert.deepEqual(blogLinks(page).map(u => new URL(u).searchParams.get('docID')), ['1', '2']);
+});
