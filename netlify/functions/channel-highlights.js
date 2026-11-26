@@ -19,8 +19,9 @@ const QUIET_CHECKED = new Set(['uefa-national']);
 export default async (_request, context) => {
   const env = activeBotEnv(runtimeEnv(context));
   if (!deliveryEnabled(env) || !env.NEXT_BOT_ACTIVE) return json({disabled:true});
-  // Finish inside the scheduler's ~15s patience so it doesn't abandon the run.
-  const deadline = Date.now()+13000;
+  // The scheduler gives up waiting after ~15s and retries, but this run keeps
+  // going and the retry stops at claimRun, so posting may run to ~22s.
+  const deadline = Date.now()+22000;
   const token = env.TELEGRAM_BOT_TOKEN;
   const telegram = async (method, body) => {
     const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
@@ -39,7 +40,7 @@ export default async (_request, context) => {
       return json({skipped:'duplicate_run'});
     }
     // Discovery is the slow part; the permission checks run alongside it.
-    const discoveryBudget = AbortSignal.timeout(11000);
+    const discoveryBudget = AbortSignal.timeout(14000);
     const boundedFetch = (url, options = {}) => fetch(url, {
       ...options, signal:options.signal ? AbortSignal.any([options.signal, discoveryBudget]) : discoveryBudget
     });
