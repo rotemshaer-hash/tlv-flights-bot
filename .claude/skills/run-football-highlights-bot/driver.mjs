@@ -16,7 +16,7 @@
 //       Only proves the handler accepted it (HTTP 200) - the reply goes to a
 //       fake chat id, so Telegram drops it and nothing is visible here.
 //
-// Env: BOT_URL (default https://tlv-flights-bot.netlify.app).
+// Env: BOT_URL (default https://rs-tkzirim.netlify.app).
 // Exit code: 0 ok, 1 something failed (non-200, no reply, feed not ok).
 
 import { readFileSync } from "node:fs";
@@ -25,7 +25,7 @@ import path from "node:path";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UNIT = path.resolve(HERE, "../../..");
-const BOT_URL = (process.env.BOT_URL || "https://tlv-flights-bot.netlify.app").replace(/\/$/, "");
+const BOT_URL = (process.env.BOT_URL || "https://rs-tkzirim.netlify.app").replace(/\/$/, "");
 const FAKE_CHAT_ID = 424242;
 
 const [cmd, ...rest] = process.argv.slice(2);

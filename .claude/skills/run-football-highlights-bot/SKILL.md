@@ -86,12 +86,21 @@ Runs every file in `tests/`; all should pass.
 
 The Netlify site (id `21dfadae-e6a8-4e8c-bc45-da7eff549d82`) builds and
 publishes to **production on every push to `work/football-public-v2-20261108`**
-(build runs `npm ci && npm test`; pending migrations in
+(build runs `npm ci`; pending migrations in
 `netlify/database/migrations/` are applied before publish). So a push is a
 production deploy: run the tests first. Watch it with the Netlify MCP tool
 `netlify-open-deployments` (state `ready`, `error`, or `skipped` — a deploy
 is skipped when the account's credit usage is exceeded, and is not retried
 automatically). Then run `remote-status` to confirm production.
+
+**At most one deploy a day (the owner's rule).** Each deploy costs about 15
+Netlify credits; the bot deployed 85 times in one month. So:
+1. Commit on a separate local branch (`work/daily`), not on the production
+   branch, and don't push other branches either (a branch deploy costs too).
+2. Once a day, when the owner says "פרוס", merge everything into
+   `work/football-public-v2-20261108`, run `npm test`, and push once.
+3. Exception: a fix for a broken bot or a security fix goes out at once.
+Never deploy without the owner's "פרוס".
 
 ## Gotchas
 
