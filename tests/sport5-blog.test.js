@@ -30,6 +30,17 @@ test('live-blog posts become dated recaps and goal clips; a recap file reused un
   assert.ok(new URL(posts[1].url).hostname === 'watch.sport5.co.il');
 });
 
+test('a recap is told by its scoreline heading, whatever Sport 5 names the file (25.11.2026)', () => {
+  const night = `<div class="table_cont_daka"><div>
+ ${post('26.11.26 - 00:05', "קלאב ברוז' - ליברפול 3:0", 'ערב גדול בבלגיה', '13-04N_VO_LIVERPOOL_251126')}
+ ${post('26.11.26 - 00:01', 'אינטר - שטוטגרט 0:2', 'הפתעה בסן סירו', '13-09N_VO_INTER_251126')}
+ ${post('25.11.26 - 23:31', 'צפו בשער >>>', 'ליל - באיירן מינכן 1:2', 'GOAL_21_LILLE')}
+ ${post('25.11.26 - 23:30', 'ליל - באיירן מינכן 1:2', 'השער של באיירן', 'GOAL_21_BAYERN')}
+</div></div>`;
+  assert.deepEqual(parseBlog(night).map(p => [p.kind, p.teams.join('+')]), [
+    ['recap', 'brugge+liverpool'], ['recap', 'inter+stuttgart'], ['goal', 'lille+bayern'], ['goal', 'lille+bayern']]);
+});
+
 test('blog fills only games the VOD list lacks: recaps first, otherwise goal clips', () => {
   const existing = [{title: 'ממשיכה במומנטום השלילי: 2:2 בין סיטי לנאפולי', published: '2026-11-24T22:13:57Z'}];
   const added = blogFill(existing, parseBlog(BLOG));

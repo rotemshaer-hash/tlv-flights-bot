@@ -65,3 +65,8 @@ test('a Sport 5 nickname counts as the club (בארסה is Barcelona)',async()=>
  const v={url:'https://vod.sport5.co.il/?Vc=893&Vi=568999',title:'צמד לגורדון: 1:4 גדול לבארסה על סבאח'};
  assert.deepEqual(await verifyChampionsRecaps([v],blocked,Date.parse('2026-11-25T20:00:00Z'),['סבאח','ברצלונה']),[v]);
 });
+
+test('the title holder is PSG this season ("אלופת אירופה")', async () => {
+  const {teamsIn} = await import('../lib/ucl-clubs.js');
+  assert.deepEqual(teamsIn('רומא עצרה את אלופת אירופה בביתה', true), ['psg', 'roma']);
+});
