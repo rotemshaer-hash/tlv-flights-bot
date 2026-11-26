@@ -23,3 +23,13 @@ test('a cup keeps tonight\'s recaps of its own games only', () => {
     {title: 'הפועל באר שבע - בשיקטאש 0:0', published: '2026-11-19T19:50:00Z'}], fixtures, now);
   assert.deepEqual(kept.map(v => v.title), ['בשיקטאש - הפועל באר שבע 2:1', 'הפועל באר שבע נפלה בטורקיה: 2:1 לבשיקטאש', 'בשיקטאש - ב״ש 1:0', 'שער! בשיקטאש עלתה ל-1:0']);
 });
+
+test('Sport 1 Europa League videos are read from its own section only', async () => {
+  const {parseMatchPage} = await import('../lib/match-sources.js');
+  const a = (path, title) => `<article><a href="https://sport1.maariv.co.il/world-soccer/${path}/" aria-label="${title}">${title}</a></article>`;
+  const page = parseMatchPage('europa-sport1', [
+    a('europa-league/video/1990303', 'צפו בתקציר: ענאן חלאילי וקריסטל פאלאס סיימו ב-1:1 מול הופנהיים'),
+    a('premier-league/video/1991363', 'צפו: מרטין אודגור העניק לארסנל 0:1 קטן על האל'),
+    a('europa-league/video/2004110', 'ציון 3 עונה 1 פרק 92')].join(''), 20);
+  assert.deepEqual(page.highlights.map(v => v.url.split('/').at(-2)), ['1990303']);
+});
