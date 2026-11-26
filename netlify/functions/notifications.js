@@ -12,4 +12,5 @@ export default async (_req,context)=>{
  const report={alertsDisabled:true};
  return json({...report,...await drain(db,env,{limit:40,deadline:Date.now()+10000})});
 };
-export const config={schedule:'*/5 * * * *'};
+// Replies go out from the webhook at once; this only retries failed ones.
+export const config={schedule:'*/30 * * * *'};
