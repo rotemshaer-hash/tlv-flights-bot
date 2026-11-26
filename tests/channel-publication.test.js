@@ -23,6 +23,9 @@ test('channel skips its initial archive and posts each new verified URL once', a
     assert.equal((await seed([original,fresh])).sent,1);
     assert.equal((await seed([original,fresh])).sent,0);
     assert.equal(sent[0][2].reply_markup.inline_keyboard[0][0].url, fresh.url);
+    // A YouTube recap plays in Telegram from the link preview, not our card image.
+    assert.equal(sent[0][2].card, undefined);
+    assert.deepEqual(sent[0][2].link_preview_options, {url: fresh.url, prefer_large_media: true, show_above_text: true});
     const share = new URL(sent[0][2].reply_markup.inline_keyboard[1][0].url);
     assert.equal(share.origin + share.pathname, 'https://t.me/share/url');
     assert.equal(share.searchParams.get('url'), 'https://t.me/footballhighlights_rs');

@@ -163,3 +163,15 @@ test('NBA keeps full games seen earlier in the night, with their real dates',asy
  }finally{await db.close();}
 });
 
+test('YouTube recaps keep the link preview so they play in Telegram; other sources keep the card', async () => {
+ const {playableInTelegram}=await import('../lib/match-card.js');
+ const yt=playableInTelegram(matchMessage({league:'LaLiga'},{title:'A 1-0 B',url:'https://youtu.be/abcdefghijk'}));
+ assert.equal(yt.card,undefined);assert.equal(yt.disable_web_page_preview,undefined);assert.equal(yt.link_preview_options.url,'https://youtu.be/abcdefghijk');
+ const s5=playableInTelegram(matchMessage({league:'UCL'},{title:'A 1-0 B',url:'https://watch.sport5.co.il/x'}));
+ assert.ok(s5.card);assert.equal(s5.link_preview_options,undefined);
+ const original=globalThis.fetch;let body;
+ try{globalThis.fetch=async(url,opts)=>{body=JSON.parse(opts.body);assert.ok(url.endsWith('/sendMessage'));return Response.json({ok:true,result:{message_id:1}});};
+  const {text,...extra}=yt;await sendMessage('fake',1,text,extra);
+  assert.equal(body.disable_web_page_preview,undefined);assert.equal(body.link_preview_options.prefer_large_media,true);
+ }finally{globalThis.fetch=original;}
+});
