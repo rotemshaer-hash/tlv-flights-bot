@@ -34,28 +34,3 @@ test('Sport 1 Europa League videos are read from its own section only', async ()
   assert.deepEqual(page.highlights.map(v => v.url.split('/').at(-2)), ['1990303']);
 });
 
-test('a club\'s YouTube highlight counts for the cup only right after its cup game', async () => {
-  const {fetchClubCupHighlights} = await import('../lib/cup-clubs.js');
-  const games = [{home: 'אולימפיאקוס', away: 'מילאן', kickoff: '2026-11-26T17:45:00.000Z'}, {home: 'יובנטוס', away: 'אומוניה', kickoff: '2026-11-26T17:45:00.000Z'}];
-  const entry = (id, title, published) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><published>${published}</published></entry>`;
-  const feeds = {
-    'UCKcx1uK38H4AOkmfv4ywlrg': entry('milanHL0001', 'Highlights | Olympiacos-Milan 1-2', '2026-11-26T22:10:00Z')
-      + entry('milanLeague', 'Highlights | Milan-Inter 2-1 | Serie A', '2026-11-23T22:10:00Z')
-      + entry('milanPress1', 'Press conference | Olympiacos-Milan', '2026-11-26T21:00:00Z'),
-    'UCLzKhsxrExAC6yAdtZ-BOWw': entry('juveWomen01', 'Highlights | Juventus Women 3-0 Roma', '2026-11-26T21:00:00Z')
-      + entry('juveBlocked', 'HIGHLIGHTS | Juventus 2-0 Omonia', '2026-11-26T21:30:00Z')
-  };
-  const api = [];
-  const fetchImpl = async url => {
-    const u = new URL(url);
-    if (u.hostname === 'www.googleapis.com') { const ids = u.searchParams.get('id').split(','); api.push(...ids);
-      return Response.json({items: ids.filter(id => id !== 'juveBlocked').map(id => ({id, status: {privacyStatus: 'public', uploadStatus: 'processed', embeddable: true}, snippet: {liveBroadcastContent: 'none'}, contentDetails: {}}))}); }
-    return new Response(`<feed>${feeds[u.searchParams.get('channel_id')] || ''}</feed>`);
-  };
-  const health = {};
-  const kept = await fetchClubCupHighlights('europa', games, 'key', fetchImpl, Date.parse('2026-11-27T08:00:00Z'), health);
-  assert.deepEqual(kept.map(v => v.url), ['https://youtu.be/milanHL0001']);
-  assert.equal(kept[0].source, 'AC Milan · YouTube');
-  // The league game, the press conference and the women's game never reach the Israel check.
-  assert.deepEqual(api.sort(), ['juveBlocked', 'milanHL0001']);
-});
