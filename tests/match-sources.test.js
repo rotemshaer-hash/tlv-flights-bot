@@ -175,3 +175,11 @@ test('YouTube recaps keep the link preview so they play in Telegram; other sourc
   assert.equal(body.disable_web_page_preview,undefined);assert.equal(body.link_preview_options.prefer_large_media,true);
  }finally{globalThis.fetch=original;}
 });
+test('Premier League: Sport 1 recap articles from the section join the VOD page, without repeats', async () => {
+ const card=(path,title)=>`<a href="https://sport1.maariv.co.il/world-soccer/premier-league/${path}/" class="cta-post"><span class="sport1-post-entry-label">צפו בתקציר</span><h3>${title}</h3></a>`;
+ const pages={
+  'https://sport1.maariv.co.il/vod/world-soccer/premier-league/':card('video/2008785',"צפו: אסטון וילה סיימה ב-2:2 מול איפסוויץ'")+card('video/2007964','צפו בתקציר: צ\'לסי נכנעה 3:2 לנוטינגהאם פורסט'),
+  'https://sport1.maariv.co.il/world-soccer/premier-league/':card('article/2007401','הסיוט נמשך: מנצ\'סטר יונייטד הובסה בבית 4:0 ע"י ברנטפורד | צפו')+card('article/2007948','צפו בתקציר: צ\'לסי נכנעה 3:2 לנוטינגהאם פורסט')+card('article/2008644','פוצ\'טינו: "מבינים את האוהדים"')};
+ const r=await fetchLeagueHighlights({key:'england'},15,async url=>new Response(pages[url]||'',{headers:{'content-type':'text/html'}}));
+ assert.deepEqual(r.highlights.map(v=>v.url.split('/').at(-2)),['2008785','2007964','2007401']);
+});
