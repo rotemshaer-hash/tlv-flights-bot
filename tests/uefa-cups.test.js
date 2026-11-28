@@ -34,3 +34,21 @@ test('Sport 1 Europa League videos are read from its own section only', async ()
   assert.deepEqual(page.highlights.map(v => v.url.split('/').at(-2)), ['1990303']);
 });
 
+
+test('a cup keeps last round\'s games for two weeks, so its recaps stay listed', async () => {
+  const {PGlite} = await import('@electric-sql/pglite');
+  const {readFile, readdir} = await import('node:fs/promises');
+  const {rememberFixtures} = await import('../lib/channel-matchday.js');
+  const db = new PGlite(), dir = new URL('../netlify/database/migrations/', import.meta.url);
+  try {
+    for (const n of (await readdir(dir)).filter(n => n.endsWith('.sql')).sort()) await db.exec(await readFile(new URL(n, dir), 'utf8'));
+    const pool = {query: db.query.bind(db)}, kick = Date.parse('2026-11-26T17:45:00Z');
+    await rememberFixtures(pool, 'europa', fixtures, kick + 3600000);
+    const later = kick + 5 * 86400000;
+    assert.equal((await rememberFixtures(pool, 'europa', [], later)).length, 0);
+    assert.equal((await rememberFixtures(pool, 'europa', [], later, 16)).length, 2);
+    // The recap first seen that night still fits its game five days on.
+    assert.equal(cupRecaps([{title: 'בשיקטאש - הפועל באר שבע 2:1', firstSeen: '2026-11-26T19:55:00Z'}],
+      await rememberFixtures(pool, 'europa', [], later, 16), later).length, 1);
+  } finally { await db.close(); }
+});
