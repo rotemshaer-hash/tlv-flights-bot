@@ -251,3 +251,21 @@ test("league exclusions apply before the limit so they can't crowd out wanted re
   const result = await fetchHighlights("UCtest", 2, async () => ({ ok: true, text: async () => feed }), { exclude: /proyecci[oó]n/i });
   assert.deepEqual(result.highlights.map((h) => h.videoId), ["first00001"]);
 });
+
+test('region check: one API answer decides every candidate; if the API fails, the old check runs', async () => {
+  const {fetchHighlights} = await import('../lib/youtube.js');
+  const {LEAGUES} = await import('../lib/leagues.js');
+  const westham = LEAGUES.find(l => l.key === 'westham');
+  const entry = (id, title, p) => `<entry><yt:videoId>${id}</yt:videoId><title>${title}</title><published>${p}</published></entry>`;
+  const feed = '<feed>' + entry('whBristol01', 'Mukasa and Pablo Win It in Seven Minutes! | West Ham 2-0 Bristol City | Championship Highlights', '2026-12-12T17:49:33Z')
+    + entry('whExtended1', 'West Ham 0-2 Middlesbrough | Championship Extended Highlights', '2026-12-08T23:50:46Z')
+    + entry('whBoro00001', 'West Ham 0-2 Middlesbrough | Championship Highlights', '2026-12-08T22:31:48Z')
+    + entry('whU21000001', 'West Ham U21 4-1 Jong Genk | Premier League International Cup Highlights', '2026-12-10T11:46:58Z') + '</feed>';
+  const fetchImpl = async url => String(url).includes('/watch?') ? new Response('<html></html>') : new Response(feed);
+  const opts = {checkRegion: 'IL', include: westham.include, exclude: westham.exclude};
+  const r = await fetchHighlights(westham.channelId, 15, fetchImpl, {...opts, availableIds: async () => new Set(['whBristol01'])});
+  assert.deepEqual(r.highlights.map(v => [v.videoId, !!v.availabilityUnverified]), [['whBristol01', false]]);
+  assert.equal(r.availabilityOmitted, 1);
+  const fallback = await fetchHighlights(westham.channelId, 15, fetchImpl, {...opts, availableIds: async () => { throw Error('quota'); }});
+  assert.deepEqual(fallback.highlights.map(v => [v.videoId, !!v.availabilityUnverified]), [['whBristol01', true], ['whBoro00001', true]]);
+});
