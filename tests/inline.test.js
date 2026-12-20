@@ -27,7 +27,7 @@ test('inline results carry the recap and a link to the channel', async () => {
   assert.equal(barca.length, 1);
   assert.equal(barca[0].reply_markup.inline_keyboard[0][0].url, 'https://watch.sport5.co.il/a');
   assert.equal(barca[0].reply_markup.inline_keyboard[1][0].url, 'https://t.me/footballhighlights_rs');
-  assert.match(barca[0].input_message_content.message_text, /Champions League[\s\S]*t\.me\/footballhighlights_rs/);
+  assert.match(barca[0].input_message_content.message_text, /ליגת האלופות[\s\S]*t\.me\/footballhighlights_rs/);
   // An empty query shows the newest from the main leagues; a failing league is skipped.
   const latest = await inlineAnswer('', list);
   assert.deepEqual(latest.map(r => r.reply_markup.inline_keyboard[0][0].url).slice(0, 3), ['https://watch.sport5.co.il/a', 'https://youtu.be/abcdefghijk', 'https://youtu.be/zzzzzzzzzzz']);

@@ -29,7 +29,7 @@ test('channel skips its initial archive and posts each new verified URL once', a
     const share = new URL(sent[0][2].reply_markup.inline_keyboard[1][0].url);
     assert.equal(share.origin + share.pathname, 'https://t.me/share/url');
     assert.equal(share.searchParams.get('url'), 'https://t.me/footballhighlights_rs');
-    assert.match(sent[0][1], /#SerieA$/);
+    assert.match(sent[0][1], /#סרייה_A$/);
     const embedded={...fresh,url:'https://sports.walla.co.il/item/12345',publicationKey:'national:walla:98765'};
     assert.equal((await run([embedded])).sent,1);
     assert.equal((await run([{...embedded,url:'https://sports.walla.co.il/item/67890'}])).sent,0);
@@ -49,7 +49,7 @@ test('navigation posts once and can be pinned after permissions are granted', as
     let sends = 0, pins = 0;
     const send = async (_channel,text) => {
       sends++;
-      assert.match(text, /Football & basketball highlights by league/);
+      assert.match(text, /תקצירי כדורגל וכדורסל לפי ליגה/);
       return {result:{message_id:42}};
     };
     const pin = async id => { assert.equal(id,42); pins++; return true; };

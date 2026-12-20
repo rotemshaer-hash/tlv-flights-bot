@@ -120,6 +120,6 @@ test('parallel source failures retain open clips; all discovery stays allowliste
 test('registration status survives API cards and Telegram captions',()=>{
  const video={title:'Highlights: Armenia 1-1 Cyprus',url:'https://www.uefa.com/uefanationsleague/video/highlights/demo/',requiresRegistration:true};
  assert.ok(cardData({key:'uefa-national',league:'UEFA National Teams'},video).requiresRegistration);
- assert.match(matchMessage({league:'UEFA National Teams'},video).text,/Registration required/);
- assert.match(matchMessage({league:'UEFA National Teams'},video).reply_markup.inline_keyboard[0][0].text,/Sign up/);
+ assert.match(matchMessage({league:'UEFA National Teams'},video).text,/נדרשת הרשמה/);
+ assert.match(matchMessage({league:'UEFA National Teams'},video).reply_markup.inline_keyboard[0][0].text,/הרשמה/);
 });

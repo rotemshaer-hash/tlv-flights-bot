@@ -26,10 +26,10 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
   headers: {'content-type': 'application/json; charset=utf-8', ...headers}});
 
 export const MENU = {reply_markup: {keyboard: LEAGUES.reduce((rows, l, i) => { if (i % 2 === 0) rows.push([]); rows.at(-1).push({text: leagueLabel(l)}); return rows; }, []),
-  resize_keyboard: true, one_time_keyboard: true, input_field_placeholder: 'Choose a competition'}};
-const GREETING = '⚽🏀 RS Highlights\nChoose a competition below.\n\nEach tap loads the latest available match highlights. No saved teams or subscriptions.\n\n💡 לשתף תקציר בכל צ\'אט: כתבו @rsfootballhighlights_bot ושם קבוצה.';
-const PRIVACY = 'This bot keeps no personal data: messages are answered and not stored. Videos belong to their publishers; the bot links to them.';
-const dateFormat = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short', year: 'numeric'});
+  resize_keyboard: true, one_time_keyboard: true, input_field_placeholder: 'בחרו ליגה'}};
+const GREETING = '⚽🏀 RS תקצירים\nבחרו ליגה מהכפתורים למטה.\n\nכל לחיצה מביאה את התקצירים האחרונים מהמקורות הרשמיים. בלי הרשמה ובלי מנויים.\n\n💡 לשתף תקציר בכל צ\'אט: כתבו @rsfootballhighlights_bot ושם קבוצה.';
+const PRIVACY = 'הבוט לא שומר שום מידע אישי: הודעות נענות ולא נשמרות. הסרטונים שייכים למפרסמים שלהם, והבוט רק מקשר אליהם.';
+const dateFormat = new Intl.DateTimeFormat('he-IL', {timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'short', year: 'numeric'});
 
 async function leagueList(env, key) {
   const raw = await env.DATA.get(`api:${key}`);
@@ -46,7 +46,7 @@ export function leagueMessage(league, cards) {
     const when = Date.parse(c.published) ? ` · ${dateFormat.format(new Date(c.published))}` : '';
     return `${i + 1}. ${c.title}${when} (${c.source})`;
   });
-  return {text: `${leagueLabel(league)} · ${cards.length} highlights\n\n${lines.join('\n')}\n\nUse /start to choose another competition.`,
+  return {text: `${leagueLabel(league)} · ${cards.length} תקצירים\n\n${lines.join('\n')}\n\nלבחירת ליגה אחרת: /start`,
     link_preview_options: {is_disabled: true},
     reply_markup: {inline_keyboard: cards.map((c, i) => [{text: `▶ ${i + 1}. ${c.title}`.slice(0, 60), url: c.url}])}};
 }
@@ -57,7 +57,7 @@ export async function replyTo(env, message) {
   const league = matchLeague(text);
   if (!league) return method('sendMessage', {chat_id, text: GREETING, ...MENU});
   const cards = (await leagueList(env, league.key)).filter(v => !v.requiresRegistration).slice(0, 10);
-  if (!cards.length) return method('sendMessage', {chat_id, text: `${leagueLabel(league)}\nNo match highlights are available right now. Please try again later.`, ...MENU});
+  if (!cards.length) return method('sendMessage', {chat_id, text: `${leagueLabel(league)}\nאין כרגע תקצירים בליגה הזו. נסו שוב מאוחר יותר.`, ...MENU});
   return method('sendMessage', {chat_id, ...leagueMessage(league, cards)});
 }
 

@@ -70,14 +70,14 @@ test('the webhook checks Telegram\'s secret and replies in its own response, wit
   assert.equal((await hook({message: {chat, from, text: '/start'}}, 'wrong')).status, 403);
   const menu = (await hook({message: {chat, from, text: '/start'}})).body;
   assert.equal(menu.method, 'sendMessage');
-  assert.ok(menu.reply_markup.keyboard.flat().some(b => /Champions League/.test(b.text)));
+  assert.ok(menu.reply_markup.keyboard.flat().some(b => /ליגת האלופות/.test(b.text)));
   const league = (await hook({message: {chat, from, text: 'ליגת האלופות'}})).body;
-  assert.match(league.text, /Champions League · 2 highlights[\s\S]*1\. ארסנל - דורטמונד 1:1 \(Sport 5\)/);
+  assert.match(league.text, /ליגת האלופות · 2 תקצירים[\s\S]*1\. ארסנל - דורטמונד 1:1 \(Sport 5\)/);
   assert.deepEqual(league.reply_markup.inline_keyboard.map(r => r[0].url), ['https://watch.sport5.co.il/a', 'https://youtu.be/abcdefghijk']);
   const inline = (await hook({inline_query: {id: 'q1', query: 'arsenal', from}})).body;
   assert.equal(inline.method, 'answerInlineQuery');
   assert.equal(inline.results.length, 1);
   // Group chats and other updates get a plain acknowledgement.
   assert.deepEqual((await hook({message: {chat: {id: -5, type: 'group'}, from, text: '/start'}})).body, {ok: true});
-  assert.equal((await hook({message: {chat, from, text: '/delete'}})).body.text.startsWith('This bot keeps no personal data'), true);
+  assert.equal((await hook({message: {chat, from, text: '/delete'}})).body.text.startsWith('הבוט לא שומר שום מידע אישי'), true);
 });

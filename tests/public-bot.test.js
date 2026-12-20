@@ -75,10 +75,10 @@ test('Functions deployment context enables production without build CONTEXT and 
  const response=await handler(new Request('https://example.test',{method:'POST',headers:{'x-telegram-bot-api-secret-token':'secret'},body:JSON.stringify(update('Start'))}),{deploy:{context:'production'}});
  assert.equal(response.status,200);assert.equal(called,1);
 });
-test('simple English menu exposes every competition without settings or saved teams',async()=>{
+test('simple Hebrew menu exposes every competition without settings or saved teams',async()=>{
  const r=await reply('Start');const labels=r.replies[0].reply_markup.keyboard.flat().map(b=>b.text);
- const {LEAGUES}=await import('../lib/leagues.js');assert.equal(labels.length,LEAGUES.length);assert.ok(labels.includes('🏀 NBA'));assert.ok(labels.includes('🌐 FIFA National Teams'));assert.ok(labels.includes('🌍 UEFA National Teams'));
- assert.ok(labels.every(l=>!/[\u0590-\u05ff]/.test(l)));
+ const {LEAGUES}=await import('../lib/leagues.js');assert.equal(labels.length,LEAGUES.length);assert.ok(labels.includes('🏀 NBA'));assert.ok(labels.includes('🌐 נבחרות העולם'));assert.ok(labels.includes('🌍 נבחרות אירופה'));
+ assert.ok(labels.includes('🇮🇱 ליגת העל'));
  for(const old of ['/teams','/settings','/alerts_on','⚙️ העדפות']){
   const u={...user(),leagues:['spain'],teams:['barcelona'],alerts:true};await reply(old,u);
   assert.deepEqual(u.leagues,[]);assert.deepEqual(u.teams,[]);assert.equal(u.alerts,false);

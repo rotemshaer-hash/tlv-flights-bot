@@ -37,5 +37,5 @@ test('missing region metadata keeps unverified clips without restoring a known b
  const result=await fetchHighlights('test',50,async url=>new Response(url.includes('/feeds/')?xml:'consent required'),{checkRegion:'IL'});
  assert.deepEqual(result.highlights.map(v=>v.videoId),['allowed0001']);
  assert.equal(result.highlights[0].availabilityUnverified,true);
- assert.match(matchMessage({league:'Serie A'},result.highlights[0]).text,/Availability in Israel is unverified/);
+ assert.match(matchMessage({league:'Serie A'},result.highlights[0]).text,/לא נבדק אם זמין לצפייה בישראל/);
 });
