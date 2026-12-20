@@ -1,18 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import worker from '../worker/index.js';
 
 const HOOK = 'h'.repeat(40), SECRET = 'i'.repeat(40);
 function setup() {
   const store = new Map(), waits = [], calls = [];
-  const env = {WEBHOOK_SECRET: HOOK, INGEST_SECRET: SECRET, ASSETS: {fetch: async () => new Response('asset')},
+  const env = { ASSETS: {fetch: async () => new Response('asset')},
     DATA: {get: async (k, o) => store.has(k) ? (o?.type === 'stream' ? new Blob([store.get(k)]).stream() : store.get(k)) : null,
       put: async (k, v) => store.set(k, typeof v === 'string' ? v : new Uint8Array(v))}};
+  const hash = v => createHash('sha256').update(v).digest('hex');
+  store.set('auth', JSON.stringify({ingest: hash(SECRET), webhook: hash(HOOK)}));
   const ctx = {waitUntil: p => waits.push(p)};
   const call = (path, init) => worker.fetch(new Request('https://bot.example' + path, init), env, ctx);
   return {store, env, call, waits, calls};
 }
 const card = (title, url, extra = {}) => ({competition: 'champions', title, league: 'UEFA Champions League', source: 'Sport 5', url, published: null, ...extra});
+
+test('the first claim fixes the secrets; a second claim is refused', async () => {
+  const {call, store} = setup();
+  store.delete('auth');
+  assert.equal((await (await call('/internal/state', {headers: {authorization: `Bearer ${SECRET}`}})).json()).error, 'unclaimed');
+  const claim = body => call('/internal/claim', {method: 'POST', body: JSON.stringify(body)});
+  assert.equal((await claim({ingest: 'short', webhook: 'x'})).status, 400);
+  const h = createHash('sha256').update(SECRET).digest('hex');
+  assert.equal((await claim({ingest: h, webhook: h})).status, 200);
+  assert.equal((await claim({ingest: h, webhook: h})).status, 409);
+  assert.equal((await call('/internal/state', {headers: {authorization: `Bearer ${SECRET}`}})).status, 404);
+});
 
 test('the collector writes lists and pages behind the shared secret only', async () => {
   const {call, store} = setup();

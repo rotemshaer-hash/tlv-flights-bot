@@ -18,5 +18,4 @@ jobs:
       - run: node scripts/switch-webhook.mjs
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
           WORKER_URL: ${{ vars.WORKER_URL }}

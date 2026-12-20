@@ -1,19 +1,31 @@
 // One collection run on GitHub Actions: load the bot's database (PGlite,
 // stored in the Worker's KV between runs), check every source, post to the
 // channel, then hand the Worker the lists and pages it serves.
-// Env: TELEGRAM_BOT_TOKEN, WORKER_URL, INGEST_SECRET, YOUTUBE_API_KEY, SITE_URL.
+// Env: TELEGRAM_BOT_TOKEN, WORKER_URL, YOUTUBE_API_KEY, SITE_URL.
 import { readFile, readdir } from 'node:fs/promises';
+import { createHash, createHmac } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { runChannel, CHANNEL } from '../lib/channel-run.js';
 import { snapshotEntries, changedEntries, rememberEntries } from '../lib/snapshot.js';
+import { nextWebhookSecret } from '../lib/next-bot.js';
 
-const {TELEGRAM_BOT_TOKEN: token, WORKER_URL, INGEST_SECRET} = process.env;
-if (!token || !WORKER_URL || !INGEST_SECRET) throw Error('missing TELEGRAM_BOT_TOKEN, WORKER_URL or INGEST_SECRET');
+const {TELEGRAM_BOT_TOKEN: token, WORKER_URL} = process.env;
+if (!token || !WORKER_URL) throw Error('missing TELEGRAM_BOT_TOKEN or WORKER_URL');
+// Both secrets come from the bot token, so GitHub needs no others. The
+// webhook's is the one Telegram has been sending since the Netlify days.
+const INGEST_SECRET = createHmac('sha256', token).update('rs-football-ingest-v1').digest('hex');
+const sha256 = s => createHash('sha256').update(s).digest('hex');
 const worker = (path, init = {}) => fetch(new URL(path, WORKER_URL), {...init,
   headers: {authorization: `Bearer ${INGEST_SECRET}`, ...(init.headers || {})}, signal: AbortSignal.timeout(60000)});
 
 async function loadDatabase() {
-  const res = await worker('/internal/state');
+  let res = await worker('/internal/state');
+  if (res.status === 403 && (await res.clone().json()).error === 'unclaimed') {
+    const claim = await worker('/internal/claim', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({ingest: sha256(INGEST_SECRET), webhook: sha256(nextWebhookSecret(token))})});
+    if (!claim.ok) throw Error(`claim_http_${claim.status}`);
+    res = await worker('/internal/state');
+  }
   if (res.status === 404) return {db: new PGlite(), fresh: true};
   if (!res.ok) throw Error(`state_http_${res.status}`);
   return {db: new PGlite({loadDataDir: new Blob([await res.arrayBuffer()])}), fresh: false};

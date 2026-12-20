@@ -9,6 +9,17 @@ import { inlineAnswer } from '../lib/inline.js';
 import { NEXT_BOT_USERNAME } from '../lib/next-bot.js';
 import { sameSecret } from '../lib/security.js';
 
+// The Worker holds no secrets. The collector derives its secrets from the bot
+// token and, on its very first call, stores their SHA-256 here ("auth"); from
+// then on a request must carry a secret whose hash matches.
+const sha256 = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
+  .map(b => b.toString(16).padStart(2, '0')).join('');
+async function authorized(env, kind, secret) {
+  if (!secret || secret.length < 32) return false;
+  const auth = JSON.parse(await env.DATA.get('auth') || 'null');
+  return !!auth?.[kind] && sameSecret(await sha256(secret), auth[kind]);
+}
+
 const TEAM_LEAGUES = new Set(['israel', 'israel-national']);
 const KV_KEY = /^(api:[a-z-]{2,30}|page:\/(?:highlights(?:\/[a-z-]{2,30}|\/r\/[0-9a-f]{12})?|sitemap\.xml))$/;
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {status,
@@ -62,8 +73,7 @@ const validInline = q => q && typeof q.id === 'string' && q.id.length <= 64 && t
 
 async function webhook(request, env) {
   if (request.method !== 'POST') return json({error: 'method_not_allowed'}, 405);
-  if (!env.WEBHOOK_SECRET || !sameSecret(request.headers.get('x-telegram-bot-api-secret-token'), env.WEBHOOK_SECRET))
-    return json({error: 'forbidden'}, 403);
+  if (!await authorized(env, 'webhook', request.headers.get('x-telegram-bot-api-secret-token'))) return json({error: 'forbidden'}, 403);
   if (Number(request.headers.get('content-length') || 0) > 1_000_000) return json({error: 'body_too_large'}, 413);
   let update;
   try { update = await request.json(); } catch { return json({error: 'invalid_body'}, 400); }
@@ -97,8 +107,17 @@ async function page(path, env) {
 
 // Storage the collector writes to, behind a shared secret.
 async function internal(request, env, path) {
-  if (!env.INGEST_SECRET || !sameSecret((request.headers.get('authorization') || '').replace(/^Bearer /, ''), env.INGEST_SECRET))
-    return json({error: 'forbidden'}, 403);
+  if (path === '/internal/claim' && request.method === 'POST') {
+    // Only the first claim counts: it fixes which secrets the Worker accepts.
+    if (await env.DATA.get('auth')) return json({error: 'already_claimed'}, 409);
+    const {ingest, webhook} = await request.json().catch(() => ({}));
+    if (![ingest, webhook].every(h => /^[0-9a-f]{64}$/.test(h || ''))) return json({error: 'invalid_claim'}, 400);
+    await env.DATA.put('auth', JSON.stringify({ingest, webhook}));
+    return json({ok: true});
+  }
+  if (!await authorized(env, 'ingest', (request.headers.get('authorization') || '').replace(/^Bearer /, ''))) {
+    return json({error: await env.DATA.get('auth') ? 'forbidden' : 'unclaimed'}, 403);
+  }
   if (path === '/internal/state' && request.method === 'GET') {
     const state = await env.DATA.get('state', {type: 'stream'});
     return state ? new Response(state, {headers: {'content-type': 'application/octet-stream'}}) : json({error: 'no_state'}, 404);
