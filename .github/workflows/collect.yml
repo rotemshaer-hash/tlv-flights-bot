@@ -13,6 +13,8 @@ permissions:
   contents: read
 jobs:
   collect:
+    # Waits, without using minutes, until the Worker's address is set.
+    if: ${{ vars.WORKER_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
