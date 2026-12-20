@@ -1,0 +1,22 @@
+# Run by hand only: moves the Telegram bot's webhook to the Cloudflare Worker.
+name: switch-webhook
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "switch" to move the bot to the Cloudflare Worker'
+        required: true
+jobs:
+  switch:
+    if: ${{ inputs.confirm == 'switch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/switch-webhook.mjs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+          WORKER_URL: ${{ vars.WORKER_URL }}

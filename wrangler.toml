@@ -1,0 +1,17 @@
+# The bot on Cloudflare Workers, free plan. GitHub Actions (collect.yml) does
+# the heavy work every 30 minutes and stores the results in the DATA KV.
+name = "rs-tkzirim"
+main = "worker/index.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+# Created on the first deploy; Cloudflare fills in the namespace id.
+[[kv_namespaces]]
+binding = "DATA"
+
+[observability]
+enabled = true
