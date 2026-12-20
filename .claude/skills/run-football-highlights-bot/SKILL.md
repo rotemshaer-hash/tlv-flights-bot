@@ -12,6 +12,14 @@ prints it as a chat transcript. It can also probe the deployed site.
 
 All paths are relative to the repo root.
 
+## Talking to the owner
+
+The owner (Rotem) works from a phone only and writes in Hebrew. Whenever you
+send him somewhere (a GitHub setting, a Cloudflare page, BotFather), give one
+full, clickable, direct link straight to that page, e.g.
+`https://github.com/rotemshaer-hash/tlv-flights-bot/settings`. Don't make him
+navigate menus by hand when a direct link exists.
+
 ## Prerequisites
 
 Node 22 (`node --version` → v22.22.0 here). The app itself has no npm
