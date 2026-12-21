@@ -1,5 +1,6 @@
 # The bot on Cloudflare Workers, free plan. GitHub Actions (collect.yml) does
-# the heavy work every 30 minutes and stores the results in the DATA KV.
+# the heavy work every 30 minutes, started by this Worker's cron, and stores
+# the results in the DATA KV.
 name = "rs-tkzirim"
 main = "worker/index.js"
 compatibility_date = "2025-09-01"
@@ -12,6 +13,10 @@ binding = "ASSETS"
 # Created on the first deploy; Cloudflare fills in the namespace id.
 [[kv_namespaces]]
 binding = "DATA"
+
+# Starts the collector in GitHub Actions every 30 minutes (startCollector).
+[triggers]
+crons = ["7,37 * * * *"]
 
 [observability]
 enabled = true

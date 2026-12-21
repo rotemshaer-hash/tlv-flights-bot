@@ -9,7 +9,8 @@ import { inlineAnswer } from '../lib/inline.js';
 import { NEXT_BOT_USERNAME } from '../lib/next-bot.js';
 import { sameSecret } from '../lib/security.js';
 
-// The Worker holds no secrets. The collector derives its secrets from the bot
+// The Worker holds no bot secrets (only a token that can start the collector,
+// see startCollector). The collector derives its secrets from the bot
 // token and, on its very first call, stores their SHA-256 here ("auth"); from
 // then on a request must carry a secret whose hash matches.
 const sha256 = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
@@ -136,7 +137,23 @@ async function internal(request, env, path) {
   return json({error: 'not_found'}, 404);
 }
 
+// GitHub's own schedule skips runs under load (twice in six hours one
+// night), so this Worker's cron starts the collector instead. The token in
+// GITHUB_DISPATCH_TOKEN can only start workflows in this one repository.
+export async function startCollector(env, fetchImpl = fetch) {
+  if (!env.GITHUB_DISPATCH_TOKEN) return 'no_token';
+  const r = await fetchImpl('https://api.github.com/repos/rotemshaer-hash/tlv-flights-bot/actions/workflows/collect.yml/dispatches', {
+    method: 'POST', body: JSON.stringify({ref: 'main'}),
+    headers: {authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json',
+      'content-type': 'application/json', 'user-agent': 'rs-tkzirim-worker', 'x-github-api-version': '2022-11-28'}});
+  if (r.status !== 204) console.warn('collector_dispatch_failed', r.status);
+  return r.status;
+}
+
 export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(startCollector(env));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url), path = url.pathname.replace(/\/+$/, '') || '/';
     if (path.startsWith('/internal/')) return internal(request, env, path);

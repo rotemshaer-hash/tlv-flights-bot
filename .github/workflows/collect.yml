@@ -1,4 +1,5 @@
-# Every 30 minutes: check all sources, post new recaps to the Telegram
+# Every 30 minutes (started by the Cloudflare Worker's cron; this schedule is
+# only a fallback, GitHub skips it under load): check all sources, post new recaps to the Telegram
 # channel and update the lists and pages the Cloudflare Worker serves.
 # Free on GitHub Actions: about 1 minute a run, ~1,440 minutes a month.
 name: collect

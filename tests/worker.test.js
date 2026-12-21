@@ -81,3 +81,14 @@ test('the webhook checks Telegram\'s secret and replies in its own response, wit
   assert.deepEqual((await hook({message: {chat: {id: -5, type: 'group'}, from, text: '/start'}})).body, {ok: true});
   assert.equal((await hook({message: {chat, from, text: '/delete'}})).body.text.startsWith('הבוט לא שומר שום מידע אישי'), true);
 });
+
+test('the cron starts the collector in GitHub Actions, and only with a token', async () => {
+  const {startCollector} = await import('../worker/index.js');
+  assert.equal(await startCollector({}), 'no_token');
+  const calls = [];
+  const status = await startCollector({GITHUB_DISPATCH_TOKEN: 'github_pat_x'}, async (url, init) => { calls.push([url, init]); return new Response(null, {status: 204}); });
+  assert.equal(status, 204);
+  assert.equal(calls[0][0], 'https://api.github.com/repos/rotemshaer-hash/tlv-flights-bot/actions/workflows/collect.yml/dispatches');
+  assert.equal(calls[0][1].headers.authorization, 'Bearer github_pat_x');
+  assert.deepEqual(JSON.parse(calls[0][1].body), {ref: 'main'});
+});
