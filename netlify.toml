@@ -1,17 +1,6 @@
+# Retired: the bot runs on the Cloudflare Worker and GitHub Actions now.
+# This site only sends old links on to the new address. No functions, so
+# nothing runs on a schedule and nothing talks to Telegram.
 [build]
-  command = "npm ci"
-  publish = "public"
-
-[functions]
-  node_bundler = "esbuild"
-  included_files = ["assets/CardSans.ttf", "public/rs-live-football.jpg"]
-  external_node_modules = ["@resvg/resvg-js"]
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+  command = "echo retired"
+  publish = "retired"
