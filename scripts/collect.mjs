@@ -53,7 +53,7 @@ if (fresh) {
   await db.query('INSERT INTO football_channel_navigation (channel, pinned) VALUES ($1, TRUE) ON CONFLICT DO NOTHING', [CHANNEL]);
 }
 
-const {report, sources} = await runChannel({pool, token});
+const {report, sources} = await runChannel({pool, token, site: WORKER_URL});
 const entries = await changedEntries(pool, await snapshotEntries(pool, sources));
 for (let i = 0; i < entries.length; i += 40) {
   const batch = entries.slice(i, i + 40);
